@@ -1,335 +1,212 @@
-# Phase Tracker
+# Project Phase Tracker
 
-## Current Phase
+## Project
+**4-Band Multispectral Satellite Image Super-Resolution**
 
-**Phase 8 — Model Training**
+**Objective:**  
+Develop a 2× super-resolution model that takes 4-band Sentinel-2 10 m image patches (`128 × 128`) as input and predicts paired 5 m reference images (`256 × 256`), while preserving spectral and radiometric fidelity for downstream land-cover classification and NDVI analysis.
 
-**Status:** Pending
+**Bands:** B, G, R, NIR
 
 ---
 
 ## Phase Status
 
-| Phase | Status |
-|---|---|
-| Phase 1 — Project Setup | Completed |
-| Phase 2 — Data Extraction | Completed |
-| Phase 3 — Data Verification | Completed |
-| Phase 4 — Data Quality Audit | Completed |
-| Phase 5 — Data Preprocessing | Completed |
-| Phase 6 — Dataset Preparation | Completed |
-| Phase 7 — Model Development | Completed |
-| Phase 8 — Model Training | Pending |
-| Phase 9 — Model Evaluation | Pending |
-| Phase 10 — Final Analysis | Pending |
-| Phase 11 — Documentation & Finalization | Pending |
+| Phase | Description | Status |
+|---|---|---|
+| Phase 1 | Project Setup | ✅ Completed |
+| Phase 2 | Data Extraction | ✅ Completed |
+| Phase 3 | Data Verification | ✅ Completed |
+| Phase 4 | Data Quality Audit | ⏳ Pending |
+| Phase 5 | Data Preprocessing | ⏳ Pending |
+| Phase 6 | Dataset Preparation | ⏳ Pending |
+| Phase 7 | Model Development | ⏳ Pending |
+| Phase 8 | Model Training | ⏳ Pending |
+| Phase 9 | Model Evaluation | ⏳ Pending |
+| Phase 10 | Final Analysis | ⏳ Pending |
+| Phase 11 | Documentation & Finalization | ⏳ Pending |
+
+---
+
+## Phase 1 — Project Setup
+**Status:** ✅ Completed
+
+- Repository initialized.
+- Project structure established.
+- Python virtual environment configured.
+- Required dependencies configured.
+- Git/GitHub repository established.
+
+---
+
+## Phase 2 — Data Extraction
+**Status:** ✅ Completed
+
+Extracted source datasets:
+
+| Dataset | TIFF Files |
+|---|---:|
+| ANJI | 4,624 |
+| ARM | 31,718 |
+| BAMBENW2 | 9,018+ |
+| ES-IC3XG | 17,644 |
+| **Total** | **65,524** |
+
+All extracted datasets were checked for TIFF readability during the extraction/verification workflow.
+
+---
+
+## Phase 3 — Data Verification
+**Status:** ✅ Completed
+
+Verified the 10 m / 5 m pair records across all four datasets.
+
+| Dataset | Index Records | Valid 10 m / 5 m Pairs |
+|---|---:|---:|
+| ANJI | 2,312 | 2,312 |
+| ARM | 15,859 | 15,859 |
+| BAMBENW2 | 9,018 | 9,018 |
+| ES-IC3XG | 8,822 | 8,822 |
+| **Total** | **36,011** | **36,011** |
+
+Verification results:
+
+- 36,011 / 36,011 indexed pairs have corresponding 10 m and 5 m files.
+- No duplicate 10 m records.
+- No duplicate 5 m records.
+- No duplicate 10 m / 5 m pairs.
+- Representative pairs from all four datasets were structurally validated.
+- Representative pairs confirmed:
+  - 10 m: `128 × 128`
+  - 5 m: `256 × 256`
+  - 4 bands for both images
+  - 10 m resolution for the 10 m product
+  - 5 m resolution for the 5 m product
+  - Matching spatial bounds
+  - Valid CRS
+
+**Important:** The full 36,011 pairs were verified for file existence and index consistency. Structural Rasterio validation was performed on representative pairs rather than opening every TIFF pair individually.
+
+---
+
+## Phase 4 — Data Quality Audit
+**Status:** ⏳ Pending
+
+The next phase will perform dataset-wide quality auditing, including:
+
+- Negative pixel analysis.
+- Pixel-value/radiometric range analysis.
+- Band-level statistics.
+- Missing/invalid data checks.
+- Cross-dataset consistency checks.
+- Identification of potential outliers or anomalous scenes.
+
+The audit will cover all four datasets:
+
+- ANJI
+- ARM
+- BAMBENW2
+- ES-IC3XG
 
 ---
 
 ## Phase 5 — Data Preprocessing
+**Status:** ⏳ Pending
 
-**Status:** Completed
+Planned preprocessing:
 
-### Completed Work
-
-- Inspected 10m and 5m raster structures.
-- Validated individual 10m/5m image pairs.
-- Validated 10m/5m pairing across the complete dataset.
-- Confirmed 2,312/2,312 valid image pairs.
-- Created and committed `src/preprocessing/pair_loader.py`.
-- Implemented 5m → 10m resampling using bilinear interpolation.
-- Used the original 10m imagery as the reference spatial grid.
-- Processed all 2,312 valid image pairs successfully.
-- Validated the complete resampled dataset:
-  - Expected files: 2,312
-  - Actual files: 2,312
-  - Validation passed: 2,312
-  - Validation failed: 0
-- Created the final 8-channel representation:
-  - Channels 1–4: original 10m imagery
-  - Channels 5–8: resampled 5m imagery
-  - Data type: `float32`
-- Created 2,312 8-channel outputs.
-- Validated the complete 8-channel dataset:
-  - Expected files: 2,312
-  - Actual files: 2,312
-  - Validation passed: 2,312
-  - Validation failed: 0
-  - Validated output bands: 18,496
-- Preserved the original data under `data/extracted/`.
-- Stored generated preprocessing outputs under `data/processed/`.
-
-### Preprocessing Validation
-
-The complete preprocessing output passed structural and spatial validation.
-
-Validation covered:
-
-- File counts
-- Band counts
-- Data type
-- Image dimensions
-- Resolution
-- CRS
-- Transform
-- Bounds
-- Channel correspondence
-
-### Phase 5 Milestone
-
-**Data preprocessing is complete.**
-
-The validated 8-channel dataset is ready for the Dataset Preparation phase.
+- Convert required data to the model-ready format.
+- Resample paired 5 m imagery where required for preprocessing operations.
+- Preserve the original extracted data.
+- Generate processed data separately.
+- Validate preprocessing outputs.
+- Maintain the required 4-band B/G/R/NIR representation.
 
 ---
 
 ## Phase 6 — Dataset Preparation
+**Status:** ⏳ Pending
 
-**Status:** Completed
+Planned dataset preparation:
 
-### Completed Work
+- Create train/validation/test splits.
+- Prevent spatial leakage between splits.
+- Generate model-ready LR/HR pairs.
+- Calculate normalization statistics using the training split only.
+- Apply consistent normalization to LR and HR data.
+- Generate dataset manifests.
 
-- Confirmed the extracted paired scenes are already model-ready spatial dimensions:
-  - LR: 4-band B, G, R, NIR
-  - LR: `128 × 128` at 10 m
-  - HR: 4-band B, G, R, NIR
-  - HR: `256 × 256` at 5 m
-- Confirmed that additional tiling/cropping is not required.
-- Created a spatially grouped train/validation/test split.
-- Used spatial groups to prevent spatial leakage between dataset splits.
-- Created:
-  - Train: 224 spatial groups, 1,583 pairs
-  - Validation: 48 spatial groups, 351 pairs
-  - Test: 48 spatial groups, 378 pairs
-- Confirmed zero spatial-index leakage between train, validation, and test sets.
-- Created split manifests:
-  - `data/prepared/splits/train.csv`
-  - `data/prepared/splits/val.csv`
-  - `data/prepared/splits/test.csv`
-- Validated all split raster files:
-  - Expected pairs: 2,312
-  - Unique pairs: 2,312
-  - Validation passed: 2,312
-  - Validation failed: 0
-- Calculated training-only pixel statistics for LR and HR data.
-- Created shared per-band normalization statistics for B, G, R, and NIR.
-- Used per-band standardization without clipping.
-- Applied the same normalization statistics to both LR inputs and HR targets.
-- Created the model-ready dataset under `data/prepared/dataset/`.
-- Created:
-  - 1,583 normalized training pairs
-  - 351 normalized validation pairs
-  - 378 normalized test pairs
-- Preserved the original extracted data under `data/extracted/`.
-- Validated the complete model-ready dataset:
-  - Expected pairs: 2,312
-  - Validation passed: 2,312
-  - Validation failed: 0
-- Confirmed all model-ready LR/HR files are `float32`.
-- Confirmed LR shape is `4 × 128 × 128`.
-- Confirmed HR shape is `4 × 256 × 256`.
-- Confirmed LR resolution is 10 m.
-- Confirmed HR resolution is 5 m.
-- Confirmed normalized files contain only finite values.
-
-### Dataset Preparation Validation
-
-The complete dataset preparation pipeline passed validation.
-
-Validation covered:
-
-- Train/validation/test split counts
-- Pair integrity
-- Spatial leakage
-- Band counts
-- Image dimensions
-- Resolution
-- CRS
-- Data type
-- NaN/infinite values
-- Normalization consistency
-- Model-ready dataset completeness
-
-Final validation result:
-
-- Expected total pairs: **2,312**
-- Validation passed: **2,312**
-- Validation failed: **0**
-- Spatial leakage: **0**
-- Model-ready dataset validation: **PASS**
-
-### Phase 6 Milestone
-
-**Dataset preparation is complete.**
-
-The validated model-ready LR/HR dataset is ready for the Model Development phase.
+The final dataset preparation will be based on the verified multi-dataset collection rather than the earlier 2,312-pair development subset.
 
 ---
 
 ## Phase 7 — Model Development
+**Status:** ⏳ Pending
 
-**Status:** Completed
+Develop the final 4-band 2× multispectral super-resolution CNN.
 
-### Completed Work
+Target model:
 
-- Defined the final machine learning task as 4-band multispectral 2× super-resolution.
-- Confirmed the final model input:
-  - 4-band B, G, R, NIR
-  - 10 m spatial resolution
-  - `128 × 128`
-- Confirmed the final model target:
-  - 4-band B, G, R, NIR
-  - 5 m spatial resolution
-  - `256 × 256`
-- Confirmed the scale factor: **2×**.
-- Designed and implemented a residual CNN super-resolution architecture.
-- Created `src/models/super_resolution_cnn.py`.
-- Implemented:
-  - Initial feature extraction
-  - Four residual blocks
-  - Feature refinement
-  - PixelShuffle 2× upsampling
-  - Four-band output reconstruction
-- Verified model input/output dimensions:
-  - Input: `(1, 4, 128, 128)`
-  - Output: `(1, 4, 256, 256)`
-- Verified the model using a real normalized LR satellite image.
-- Verified the model using a real LR/HR training pair.
-- Confirmed finite model predictions and finite L1 loss.
-- Created the model training pipeline:
-  - `src/models/train_super_resolution.py`
-- Configured the training pipeline to use:
-  - L1 loss
-  - Adam optimizer
-  - CPU execution
-  - Reproducible seed: 42
-  - Best-model checkpointing based on validation loss
-- Created the model evaluation pipeline:
-  - `src/models/evaluate_super_resolution.py`
-- Created prediction inspection:
-  - `src/models/inspect_super_resolution_prediction.py`
-- Trained the model for 3 epochs.
-- Saved the best checkpoint:
-  - `results/model_training/models/best_model.pth`
-- Confirmed the best checkpoint was from epoch 3.
-- Created training history:
-  - `results/model_training/training_history.json`
-- Evaluated the model on all 378 held-out test samples.
-- Evaluated model performance in normalized space.
-- Added original radiometric-space evaluation using the shared training normalization statistics.
-- Preserved the normalized evaluation metrics while adding radiometric metrics.
-- Saved final Phase 7 evaluation results:
-  - `results/model_evaluation/test_evaluation.json`
+- Input: `(4, 128, 128)`
+- Output: `(4, 256, 256)`
+- Bands: B, G, R, NIR
+- 2× spatial upscaling
+- Spectral/radiometric fidelity as a key objective
 
-### Model Architecture
-
-The developed model contains:
-
-- Input channels: 4
-- Output channels: 4
-- Feature channels: 64
-- Residual blocks: 4
-- Upscaling method: PixelShuffle
-- Scale factor: 2×
-- Total parameters: **484,740**
-- Trainable parameters: **484,740**
-
-### Phase 7 Training Result
-
-The 3-epoch development run produced:
-
-- Best checkpoint epoch: **3**
-- Best validation L1 loss: **0.181112**
-
-Training loss decreased across the three epochs, and validation loss also continued to improve:
-
-| Epoch | Training Loss | Validation Loss |
-|---|---:|---:|
-| 1 | 0.238552 | 0.197748 |
-| 2 | 0.189601 | 0.186061 |
-| 3 | 0.183255 | **0.181112** |
-
-### Phase 7 Test Evaluation
-
-Evaluation was performed on the complete held-out test set of 378 samples.
-
-#### Normalized-Space Metrics
-
-| Metric | Result |
-|---|---:|
-| MAE | **0.187928** |
-| RMSE | **0.272454** |
-| PSNR | **31.8522 dB** |
-| SSIM | **0.817167** |
-
-#### Original Radiometric-Space Metrics
-
-| Metric | Result |
-|---|---:|
-| MAE | **77.503309** |
-| RMSE | **121.966275** |
-| PSNR | **31.6207 dB** |
-
-#### Per-Band Normalized Metrics
-
-| Band | MAE | RMSE | SSIM |
-|---|---:|---:|---:|
-| B | 0.203909 | 0.291385 | 0.775092 |
-| G | 0.199023 | 0.285346 | 0.794277 |
-| R | 0.170214 | 0.258539 | 0.816827 |
-| NIR | 0.178568 | 0.241764 | 0.882472 |
-
-#### Per-Band Original Radiometric Metrics
-
-| Band | MAE | RMSE |
-|---|---:|---:|
-| B | 47.832222 | 68.352109 |
-| G | 53.470048 | 76.661730 |
-| R | 64.271125 | 97.621673 |
-| NIR | 144.439840 | 195.558233 |
-
-### Phase 7 Validation
-
-The model development pipeline was successfully validated through:
-
-- Model architecture shape validation
-- Real-data forward-pass validation
-- Real LR/HR loss validation
-- Training pipeline execution
-- Validation-loss monitoring
-- Best-checkpoint creation
-- Complete test-set evaluation
-- Normalized-space evaluation
-- Original radiometric-space evaluation
-- Per-band evaluation
-- Prediction inspection
-
-### Phase 7 Milestone
-
-**Model development is complete.**
-
-The project now has a working and evaluated 4-band 2× multispectral super-resolution baseline model.
-
-The current best checkpoint is:
-
-`results/model_training/models/best_model.pth`
-
-The model is ready for the dedicated Model Training phase.
+Earlier model-development experiments on the 2,312-pair development dataset are treated as development results and will not be considered the final all-dataset model results.
 
 ---
 
-## Next Milestone
+## Phase 8 — Model Training
+**Status:** ⏳ Pending
 
-Begin **Phase 8 — Model Training**.
+Train the finalized model using the prepared multi-dataset training split.
 
-The Phase 8 objective is to conduct the planned model training experiments using the validated model architecture and model-ready dataset.
+Training configuration will be finalized after Phases 4–7 are completed.
 
-The training task remains:
+---
 
-- Input: 4-band B, G, R, NIR, 10 m, `128 × 128`
-- Target: 4-band B, G, R, NIR, 5 m, `256 × 256`
-- Scale factor: 2×
-- Training split: 1,583 pairs
-- Validation split: 351 pairs
-- Test split: 378 pairs
-- Objective: preserve spectral and radiometric fidelity for downstream applications such as land cover classification and NDVI analysis.
+## Phase 9 — Model Evaluation
+**Status:** ⏳ Pending
+
+Evaluate the final trained model on the held-out test set using appropriate image-quality and spectral/radiometric metrics.
+
+Planned metrics include:
+
+- MAE
+- RMSE
+- PSNR
+- SSIM
+- Per-band performance
+- Original radiometric-space performance
+
+---
+
+## Phase 10 — Final Analysis
+**Status:** ⏳ Pending
+
+Analyze:
+
+- Overall model performance.
+- Per-band performance.
+- Spectral fidelity.
+- Radiometric fidelity.
+- Visual quality of super-resolved outputs.
+- Model limitations.
+- Potential suitability for downstream land-cover classification and NDVI analysis.
+
+---
+
+## Phase 11 — Documentation & Finalization
+**Status:** ⏳ Pending
+
+Final tasks:
+
+- Update README.
+- Complete project documentation.
+- Document final dataset and preprocessing pipeline.
+- Document final model architecture and training configuration.
+- Document final evaluation results.
+- Organize generated outputs.
+- Final repository cleanup.
+- Final Git commit and push.
