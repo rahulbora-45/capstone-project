@@ -287,6 +287,116 @@ Contains the IQR-based statistical screening results for per-image band means.
 
 ---
 
+# Phase 5 — Data Preprocessing
+
+**Status: ✅ Completed**
+
+The final preprocessing pipeline was executed across all four verified datasets using the complete set of **36,011 indexed 10 m / 5 m image pairs**.
+
+## Dataset Coverage
+
+| Dataset | Pairs Processed | Failed |
+|---|---:|---:|
+| ANJI | 2,312 | 0 |
+| ARM | 15,859 | 0 |
+| BAMBENW2 | 9,018 | 0 |
+| ES-IC3XG | 8,822 | 0 |
+| **Total** | **36,011** | **0** |
+
+The original imagery under `data/extracted/` was preserved and was not modified.
+
+## Preprocessing Operations
+
+The final preprocessing pipeline performed the following operations:
+
+- Read the verified 10 m / 5 m image pairs from all four datasets.
+- Resampled the 5 m reference imagery to the corresponding 10 m spatial grid using bilinear resampling.
+- Converted the resampled imagery to `float32`.
+- Maintained the four spectral bands:
+  - B
+  - G
+  - R
+  - NIR
+- Preserved negative and zero pixel values without arbitrary clipping or replacement.
+- Verified CRS consistency between paired 5 m and 10 m imagery.
+- Verified matching spatial bounds.
+- Used the corresponding 10 m reference dimensions for the processed output grid.
+
+The processed data was generated separately from the original source imagery at:
+
+```text
+data/
+└── processed/
+    └── resampled_05m_to_10m_final/
+```
+
+## Processed TIFF Validation
+
+All **36,011 generated TIFF files** were independently validated after preprocessing.
+
+The validation confirmed:
+
+- 4 spectral bands per image
+- 128 × 128 spatial dimensions
+- `float32` data type
+- CRS present
+- 10 m spatial resolution
+- No invalid TIFF structures
+
+Validation result:
+
+```text
+Total TIFFs : 36,011
+Invalid     : 0
+STATUS      : PASS
+```
+
+## Processed Pixel-Value Validation
+
+The pixel values of all 36,011 processed TIFFs were also validated.
+
+A total of **2,360,016,896 pixels** were examined.
+
+| Metric | Result |
+|---|---:|
+| Total pixels | 2,360,016,896 |
+| NaN pixels | 0 |
+| +Inf pixels | 0 |
+| -Inf pixels | 0 |
+| Finite pixels | 2,360,016,896 |
+| Global minimum | -1024.0 |
+| Global maximum | 12,323.0 |
+| Global mean | 1,338.0312 |
+| Global standard deviation | 1,014.7992 |
+
+The pixel-value validation completed successfully:
+
+```text
+STATUS : PASS
+```
+
+Negative values were retained because Phase 4 identified negative pixel values in the original imagery but did not establish them as invalid NoData values. The preprocessing therefore does not arbitrarily replace or clip these values.
+
+## Phase 5 Output
+
+The final Phase 5 preprocessing dataset contains:
+
+- **36,011 processed TIFFs**
+- 4 bands per image
+- 128 × 128 spatial dimensions
+- `float32` pixel values
+- 10 m spatial resolution
+- All four source datasets
+- No NaN or infinite pixel values
+
+Original source imagery remains unchanged.
+
+## Phase 5 Completion
+
+Phase 5 is complete after successful preprocessing and validation of the full multi-dataset processed dataset.
+
+---
+
 # Data Preservation
 
 The project follows a data-preservation approach:
@@ -294,8 +404,9 @@ The project follows a data-preservation approach:
 - Original extracted TIFF files are preserved.
 - Original dataset indexes are preserved.
 - Audit results are stored separately.
-- Generated preprocessing data will be stored separately from original data.
+- Generated preprocessing data is stored separately from original data.
 - Statistical outlier detection does not automatically modify source imagery.
+- Phase 5 preprocessing outputs are stored separately from the original extracted imagery.
 
 ---
 
@@ -307,7 +418,7 @@ The project follows a data-preservation approach:
 | Phase 2 — Data Extraction | ✅ Completed |
 | Phase 3 — Data Verification | ✅ Completed |
 | Phase 4 — Data Quality Audit | ✅ Completed |
-| Phase 5 — Data Preprocessing | ⏳ Pending |
+| Phase 5 — Data Preprocessing | ✅ Completed |
 | Phase 6 — Dataset Preparation | ⏳ Pending |
 | Phase 7 — Model Development | ⏳ Pending |
 | Phase 8 — Model Training | ⏳ Pending |
@@ -317,20 +428,32 @@ The project follows a data-preservation approach:
 
 ---
 
-# Next Step — Phase 5: Data Preprocessing
+# Next Step — Phase 6: Dataset Preparation
 
-The next phase will use the findings from the Phase 4 quality audit to define the preprocessing strategy.
+The next phase will prepare the final machine-learning-ready dataset from the validated Phase 5 outputs.
 
 The main objectives are:
 
-1. Determine how negative and zero-valued pixels should be handled.
-2. Establish the radiometric preprocessing strategy.
-3. Prepare consistently aligned 10 m / 5 m image pairs.
-4. Generate processed data without modifying the original dataset.
-5. Define normalization using the appropriate training data.
-6. Validate the processed data before dataset preparation.
+1. Create the final train/validation/test split across all four datasets.
+2. Apply spatial grouping to prevent spatial data leakage between splits.
+3. Verify that no image pair or spatial group appears across multiple splits.
+4. Generate the final LR/HR dataset structure required by the model.
+5. Calculate normalization statistics using the **training split only**.
+6. Apply the same training-derived normalization parameters to validation and test data.
+7. Validate the prepared dataset before model development.
 
-After Phase 5, the project will proceed to final dataset preparation, model development, training, and evaluation.
+### Data Leakage Prevention
+
+Data leakage will be explicitly checked during Phase 6.
+
+The split validation will verify that:
+
+- The same image pair does not appear in multiple splits.
+- Related spatial groups do not cross train, validation, and test splits.
+- Test and validation data are not used to calculate training normalization statistics.
+- Training-derived normalization parameters are applied consistently to validation and test data.
+
+After Phase 6, the project will proceed to final model development, training, evaluation, and analysis.
 
 ---
 
@@ -347,6 +470,8 @@ Capstone-Project/
 │   │   └── ES-IC3XG/
 │   │
 │   ├── processed/
+│   │   └── resampled_05m_to_10m_final/
+│   │
 │   └── prepared/
 │
 ├── results/
