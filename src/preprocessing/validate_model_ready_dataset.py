@@ -19,6 +19,15 @@ STATS_FILE = (
 )
 
 
+EXPECTED_SPLIT_COUNTS = {
+    "train": 25274,
+    "val": 5351,
+    "test": 5386,
+}
+
+EXPECTED_TOTAL_PAIRS = 36011
+
+
 def validate_split(split_name, mean, std):
     split_csv = SPLITS_DIR / f"{split_name}.csv"
 
@@ -29,10 +38,14 @@ def validate_split(split_name, mean, std):
     failed = 0
 
     for i, row in enumerate(rows, start=1):
-        lr_path = DATASET_DIR / split_name / "lr" / row["lr_file"]
-        hr_path = DATASET_DIR / split_name / "hr" / row["hr_file"]
+
+        output_id = f"{i - 1:06d}"
+
+        lr_path = DATASET_DIR / split_name / "lr" / row["dataset"] / f"{output_id}.tif"
+        hr_path = DATASET_DIR / split_name / "hr" / row["dataset"] / f"{output_id}.tif"
 
         try:
+
             if not lr_path.exists():
                 raise FileNotFoundError(
                     f"Missing LR file: {lr_path.name}"
@@ -49,7 +62,6 @@ def validate_split(split_name, mean, std):
                 lr_dtype = src.dtypes[0]
                 lr_resolution = src.res
                 lr_crs = src.crs
-                lr_transform = src.transform
 
             with rasterio.open(hr_path) as src:
                 hr = src.read()
@@ -57,7 +69,10 @@ def validate_split(split_name, mean, std):
                 hr_dtype = src.dtypes[0]
                 hr_resolution = src.res
                 hr_crs = src.crs
-                hr_transform = src.transform
+
+            # --------------------------------------------------
+            # SHAPE VALIDATION
+            # --------------------------------------------------
 
             if lr_shape != (4, 128, 128):
                 raise ValueError(
@@ -69,6 +84,10 @@ def validate_split(split_name, mean, std):
                     f"Invalid HR shape: {hr_shape}"
                 )
 
+            # --------------------------------------------------
+            # DTYPE VALIDATION
+            # --------------------------------------------------
+
             if lr_dtype != "float32":
                 raise ValueError(
                     f"Invalid LR dtype: {lr_dtype}"
@@ -78,6 +97,10 @@ def validate_split(split_name, mean, std):
                 raise ValueError(
                     f"Invalid HR dtype: {hr_dtype}"
                 )
+
+            # --------------------------------------------------
+            # SPATIAL RESOLUTION VALIDATION
+            # --------------------------------------------------
 
             if not np.allclose(
                 lr_resolution,
@@ -97,17 +120,40 @@ def validate_split(split_name, mean, std):
                     f"Invalid HR resolution: {hr_resolution}"
                 )
 
+            # --------------------------------------------------
+            # CRS VALIDATION
+            # --------------------------------------------------
+
             if lr_crs != hr_crs:
-                raise ValueError("LR/HR CRS mismatch")
+                raise ValueError(
+                    "LR/HR CRS mismatch"
+                )
+
+            # --------------------------------------------------
+            # FINITE VALUE VALIDATION
+            # --------------------------------------------------
 
             if not np.isfinite(lr).all():
-                raise ValueError("LR contains NaN or infinite values")
+                raise ValueError(
+                    "LR contains NaN or infinite values"
+                )
 
             if not np.isfinite(hr).all():
-                raise ValueError("HR contains NaN or infinite values")
+                raise ValueError(
+                    "HR contains NaN or infinite values"
+                )
 
-            # Verify that the generated values are consistent with
-            # the shared training normalization.
+            # --------------------------------------------------
+            # NORMALIZATION RECOVERY CHECK
+            # --------------------------------------------------
+            #
+            # Recover approximate original radiometric values
+            # using the shared training statistics.
+            #
+            # This confirms that the normalized data can be
+            # transformed back into finite radiometric space.
+            #
+
             lr_recovered = (
                 lr * std[:, None, None]
                 + mean[:, None, None]
@@ -119,15 +165,21 @@ def validate_split(split_name, mean, std):
             )
 
             if not np.isfinite(lr_recovered).all():
-                raise ValueError("LR recovery produced invalid values")
+                raise ValueError(
+                    "LR recovery produced invalid values"
+                )
 
             if not np.isfinite(hr_recovered).all():
-                raise ValueError("HR recovery produced invalid values")
+                raise ValueError(
+                    "HR recovery produced invalid values"
+                )
 
             passed += 1
 
         except Exception as e:
+
             failed += 1
+
             print()
             print(f"FAILED: {split_name} pair {i}")
             print(f"  LR: {row['lr_file']}")
@@ -135,36 +187,57 @@ def validate_split(split_name, mean, std):
             print(f"  Reason: {e}")
 
         if i % 250 == 0 or i == len(rows):
+
             print(
-                f"Validated {i}/{len(rows)} {split_name} pairs..."
+                f"Validated {i}/{len(rows)} "
+                f"{split_name} pairs..."
             )
 
     return len(rows), passed, failed
 
 
 def main():
+
     print("=" * 70)
-    print("MODEL-READY DATASET VALIDATION")
+    print("FINAL MODEL-READY DATASET VALIDATION")
     print("=" * 70)
+
+    # ----------------------------------------------------------
+    # LOAD TRAINING-ONLY NORMALIZATION STATISTICS
+    # ----------------------------------------------------------
 
     with open(STATS_FILE, "r", encoding="utf-8") as f:
         stats = json.load(f)
 
     mean = np.array(
-        stats["shared_mean"],
+        stats["mean"],
         dtype=np.float32
     )
 
     std = np.array(
-        stats["shared_std"],
+        stats["std"],
         dtype=np.float32
     )
 
     print()
-    print("Expected normalization:")
-    print("  Method : per-band standardization")
-    print("  Shared : LR and HR")
+    print("Normalization:")
+    print("  Method  : per-band standardization")
+    print("  Shared  : LR and HR")
+    print("  Source  : training split only")
     print("  Clipping: None")
+
+    print()
+    print("Expected split counts:")
+
+    for split_name in ["train", "val", "test"]:
+        print(
+            f"  {split_name:<5}: "
+            f"{EXPECTED_SPLIT_COUNTS[split_name]}"
+        )
+
+    print(
+        f"  total: {EXPECTED_TOTAL_PAIRS}"
+    )
 
     total_expected = 0
     total_passed = 0
@@ -172,7 +245,12 @@ def main():
 
     split_results = {}
 
+    # ----------------------------------------------------------
+    # VALIDATE EACH SPLIT
+    # ----------------------------------------------------------
+
     for split_name in ["train", "val", "test"]:
+
         print()
         print("-" * 70)
         print(f"VALIDATING {split_name.upper()}")
@@ -186,47 +264,94 @@ def main():
         split_results[split_name] = {
             "expected": expected,
             "passed": passed,
-            "failed": failed
+            "failed": failed,
         }
 
         total_expected += expected
         total_passed += passed
         total_failed += failed
 
+        print()
         print(f"{split_name} expected : {expected}")
         print(f"{split_name} passed   : {passed}")
         print(f"{split_name} failed   : {failed}")
 
+    # ----------------------------------------------------------
+    # FINAL VALIDATION
+    # ----------------------------------------------------------
+
     print()
     print("=" * 70)
-    print("VALIDATION RESULTS")
+    print("FINAL VALIDATION RESULTS")
     print("=" * 70)
 
-    print(f"Expected total pairs : {total_expected}")
-    print(f"Validation passed    : {total_passed}")
-    print(f"Validation failed    : {total_failed}")
+    print(
+        f"Expected total pairs : "
+        f"{EXPECTED_TOTAL_PAIRS}"
+    )
+
+    print(
+        f"Actual total pairs   : "
+        f"{total_expected}"
+    )
+
+    print(
+        f"Validation passed    : "
+        f"{total_passed}"
+    )
+
+    print(
+        f"Validation failed    : "
+        f"{total_failed}"
+    )
 
     print()
     print("Split summary:")
 
+    split_counts_valid = True
+
     for split_name in ["train", "val", "test"]:
+
         result = split_results[split_name]
 
+        expected_count = EXPECTED_SPLIT_COUNTS[
+            split_name
+        ]
+
         print(
-            f"  {split_name:<5} : "
-            f"{result['passed']}/{result['expected']} passed"
+            f"  {split_name:<5}: "
+            f"{result['passed']}/{expected_count} passed"
         )
 
-    print()
+        if (
+            result["expected"] != expected_count
+            or result["passed"] != expected_count
+            or result["failed"] != 0
+        ):
+            split_counts_valid = False
+
+    # ----------------------------------------------------------
+    # FINAL PASS/FAIL
+    # ----------------------------------------------------------
 
     if (
         total_failed == 0
-        and total_passed == total_expected
-        and total_expected == 2312
+        and total_passed == EXPECTED_TOTAL_PAIRS
+        and total_expected == EXPECTED_TOTAL_PAIRS
+        and split_counts_valid
     ):
-        print("MODEL-READY DATASET VALIDATION: PASS")
+
+        print()
+        print(
+            "MODEL-READY DATASET VALIDATION: PASS"
+        )
+
     else:
-        print("MODEL-READY DATASET VALIDATION: FAIL")
+
+        print()
+        print(
+            "MODEL-READY DATASET VALIDATION: FAIL"
+        )
 
 
 if __name__ == "__main__":

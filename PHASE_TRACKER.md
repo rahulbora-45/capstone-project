@@ -1,167 +1,132 @@
-# Project Phase Tracker
+# Multispectral Satellite Image Super-Resolution
+# Phase Tracker
 
-## Project: Multispectral Satellite Image Super-Resolution
+## Project Goal
 
-This document tracks the implementation progress of the multispectral satellite image super-resolution project.
+Develop a deep learning-based **2× super-resolution model for 4-band multispectral Sentinel-2 satellite imagery**.
 
-The final objective is to develop a **4-band 2× super-resolution model** that takes 10 m Sentinel-2 imagery of size **128 × 128** and generates corresponding 5 m imagery of size **256 × 256**, while preserving spatial, spectral, and radiometric information.
+The final model will take:
+
+- **Input:** 10 m multispectral imagery
+- **Input size:** `128 × 128`
+- **Bands:** B, G, R, NIR
+- **Target:** paired 5 m multispectral imagery
+- **Target size:** `256 × 256`
+- **Upscaling:** 2×
+
+The objective is to improve spatial resolution while preserving spectral and radiometric fidelity for downstream applications such as land-cover classification and NDVI analysis.
+
+---
+
+## Phase Status
+
+| Phase | Description | Status |
+|---|---|---|
+| Phase 1 | Project Setup | ✅ Completed |
+| Phase 2 | Data Extraction | ✅ Completed |
+| Phase 3 | Data Verification | ✅ Completed |
+| Phase 4 | Data Quality Audit | ✅ Completed |
+| Phase 5 | Data Preprocessing | ✅ Completed |
+| Phase 6 | Dataset Preparation | ✅ Completed |
+| Phase 7 | Model Development | 🟡 In Progress |
+| Phase 8 | Model Training | ⏳ Pending |
+| Phase 9 | Model Evaluation | ⏳ Pending |
+| Phase 10 | Final Analysis | ⏳ Pending |
+| Phase 11 | Documentation & Finalization | ⏳ Pending |
 
 ---
 
 # Phase 1 — Project Setup
 
-**Status:** Completed
+**Status:** ✅ Completed
 
-### Completed Work
+### Completed
 
-- Created the project repository.
-- Established the project directory structure.
-- Configured the Python development environment.
-- Configured Git and GitHub.
-- Defined the project objective and overall pipeline.
-- Established the 4-band multispectral super-resolution task:
-  - B
-  - G
-  - R
-  - NIR
-- Defined the 2× super-resolution relationship:
-  - Input: 10 m, 128 × 128
-  - Target: 5 m, 256 × 256
-
-### Result
-
-The project environment and initial project structure were successfully established.
+- Project repository initialized.
+- Project directory structure established.
+- Python virtual environment configured.
+- Required dependencies installed.
+- Git and GitHub repository configured.
+- Initial project documentation created.
 
 ---
 
 # Phase 2 — Data Extraction
 
-**Status:** Completed
+**Status:** ✅ Completed
 
-### Completed Work
+### Completed
 
-Extracted and inspected the four source datasets:
+Extracted and organized the four datasets:
 
 - ANJI
 - ARM
 - BAMBENW2
 - ES-IC3XG
 
-### Dataset Summary
+### Dataset inventory
 
-| Dataset | TIFF Images | Index Records |
-|---|---:|---:|
-| ANJI | 4,624 | 2,312 |
-| ARM | 31,718 | 15,859 |
-| BAMBENW2 | 11,538 | 9,018 |
-| ES-IC3XG | 17,644 | 8,822 |
-| **Total** | **65,524** | **36,011** |
+| Dataset | TIFF Files |
+|---|---:|
+| ANJI | 4,624 |
+| ARM | 31,718 |
+| BAMBENW2 | 11,538 |
+| ES-IC3XG | 17,644 |
+| **Total** | **65,524** |
 
-### Validation
-
-All extracted TIFF files were checked for readability.
-
-```text
-Total TIFF files : 65,524
-Readable TIFFs   : 65,524
-Unreadable TIFFs : 0
-```
-
-### Result
-
-The complete source dataset was successfully extracted and preserved.
+The extracted data contains the required 10 m and 5 m multispectral imagery.
 
 ---
 
 # Phase 3 — Data Verification
 
-**Status:** Completed
+**Status:** ✅ Completed
 
-### Completed Work
+### Pair Verification
 
-Verified the indexed 10 m / 5 m image pairs across all four datasets.
+Verified that all indexed LR/HR pairs have corresponding files.
 
-### Pair Existence Validation
+| Dataset | Valid Pairs |
+|---|---:|
+| ANJI | 2,312 |
+| ARM | 15,859 |
+| BAMBENW2 | 9,018 |
+| ES-IC3XG | 8,822 |
+| **Total** | **36,011** |
 
-| Dataset | Indexed Pairs | Valid Pairs | Missing |
-|---|---:|---:|---:|
-| ANJI | 2,312 | 2,312 | 0 |
-| ARM | 15,859 | 15,859 | 0 |
-| BAMBENW2 | 9,018 | 9,018 | 0 |
-| ES-IC3XG | 8,822 | 8,822 | 0 |
-| **Total** | **36,011** | **36,011** | **0** |
+### Verification Results
 
-### Duplicate Validation
-
-Checked for duplicate:
-
-- 10 m image paths
-- 5 m image paths
-- Complete 10 m / 5 m pairs
-
-No duplicates were found.
+- Expected pairs: **36,011**
+- Existing pairs: **36,011**
+- Missing pairs: **0**
+- Duplicate LR files: **0**
+- Duplicate HR files: **0**
+- Duplicate LR/HR pairs: **0**
 
 ### Structural Verification
 
-Representative image pairs from all four datasets were inspected.
+Representative structural validation confirmed:
 
-The checks confirmed:
+- 10 m imagery: `128 × 128`
+- 5 m imagery: `256 × 256`
+- 4 bands per image
+- 5 m spatial dimensions are exactly 2× the 10 m dimensions
+- CRS information is present
+- LR/HR spatial bounds match for verified pairs
 
-- 4 spectral bands
-- 10 m images: 128 × 128
-- 5 m images: 256 × 256
-- 2× spatial relationship
-- Matching CRS
-- Matching spatial bounds
-- Correct spatial resolutions
-- Readable TIFF files
+Random samples from all four datasets also confirmed the expected `128 × 128 → 256 × 256` relationship.
 
-Random samples from each dataset also confirmed the expected:
-
-```text
-10 m → 128 × 128
-5 m  → 256 × 256
-```
-
-### Verification Note
-
-File existence was verified for all 36,011 indexed pairs.
-
-Because opening every TIFF pair structurally with Rasterio is computationally expensive, full structural inspection was not performed for every pair. Representative and random structural validation was used instead.
-
-### Result
-
-The complete indexed dataset was verified for file availability and pair consistency.
+Full structural opening of all 36,011 TIFF pairs was not performed because of the substantial processing time; file existence and index consistency were verified for the complete dataset, with structural checks performed on representative pairs and random samples.
 
 ---
 
 # Phase 4 — Data Quality Audit
 
-**Status:** Completed
+**Status:** ✅ Completed
 
-### Completed Work
+A complete pixel-level quality audit was performed across all **36,011 images**.
 
-Performed a full pixel-level quality audit across all **36,011 indexed image-pair records**.
-
-The audit examined:
-
-- Negative pixel values
-- Zero-valued pixels
-- NaN values
-- Positive infinity
-- Negative infinity
-- Minimum values
-- Maximum values
-- Mean values
-- Standard deviation
-- Per-image statistics
-- Per-dataset statistics
-- Date/scene-level distributions
-- IQR-based statistical outlier screening
-
----
-
-## Global Pixel Audit
+### Global Pixel Statistics
 
 | Band | Total Pixels | Negative | Zero | NaN | +Inf | -Inf |
 |---|---:|---:|---:|---:|---:|---:|
@@ -170,99 +135,56 @@ The audit examined:
 | R | 144,539,648 | 40,500 | 52,042 | 0 | 0 | 0 |
 | NIR | 144,539,648 | 9,566 | 89,198 | 0 | 0 | 0 |
 
-### Global Radiometric Statistics
+### Global Statistics
 
-| Band | Min | Max | Mean | Std |
+| Band | Minimum | Maximum | Mean | Std |
 |---|---:|---:|---:|---:|
 | B | -285 | 15,654 | 330.95 | 196.31 |
 | G | -257 | 14,668 | 508.41 | 230.70 |
 | R | -302 | 14,650 | 527.91 | 318.17 |
 | NIR | -215 | 13,350 | 2,239.60 | 766.19 |
 
-### Findings
+### Quality Findings
 
-- NaN values: 0
-- Positive infinity values: 0
-- Negative infinity values: 0
-- Negative values were found in all four bands.
-- Zero values were found in all four bands.
-- Negative and zero values vary by dataset and acquisition date.
-- No TIFF-level NoData value was defined.
-- Negative and zero values were therefore not automatically classified as invalid NoData.
+- NaN pixels: **0**
+- Positive infinity pixels: **0**
+- Negative infinity pixels: **0**
+- TIFF-level NoData value was not present.
+- Negative and zero pixel values were observed.
+- Negative/zero values were preserved rather than automatically removed because they could not be safely classified as NoData or corruption.
+- IQR-based statistical screening was performed.
+- IQR results were treated as statistical screening rather than proof of invalid data.
 
----
+### Phase 4 Outputs
 
-## TIFF Metadata Audit
-
-Representative TIFF files from all four datasets were inspected.
-
-The audit confirmed:
-
-- GeoTIFF format
-- 4 bands
-- 128 × 128 dimensions
-- 10 m spatial resolution
-- `int16` source pixel datatype
-- No TIFF-level NoData value
-- Valid dataset-specific projected CRS
-
-### Data Handling Decision
-
-Because no TIFF-level NoData value was defined, negative and zero values were preserved rather than being automatically removed, replaced, or clipped.
-
----
-
-## Statistical Outlier Screening
-
-An IQR-based screening procedure was applied to per-image band mean values.
-
-```text
-IQR = Q3 - Q1
-
-Lower Bound = Q1 - 1.5 × IQR
-
-Upper Bound = Q3 + 1.5 × IQR
-```
-
-Images outside these statistical bounds were flagged for investigation.
-
-The IQR results were treated as **statistical screening only**, not proof of corrupted imagery.
-
-No source imagery was deleted or modified because of the IQR results.
-
----
-
-## Phase 4 Output Files
-
-Generated:
-
-```text
-results/
-└── phase4/
-    ├── per_dataset_pixel_statistics.csv
-    ├── per_image_pixel_statistics.csv
-    └── iqr_outlier_summary.csv
-```
-
-### Result
-
-Phase 4 was completed successfully with the full multi-dataset quality audit.
-
-Original source imagery remains unchanged.
+- `results/phase4/per_dataset_pixel_statistics.csv`
+- `results/phase4/per_image_pixel_statistics.csv`
+- `results/phase4/iqr_outlier_summary.csv`
 
 ---
 
 # Phase 5 — Data Preprocessing
 
-**Status:** Completed
+**Status:** ✅ Completed
 
-### Completed Work
+### 5 m → 10 m Resampling
 
-Processed the complete set of **36,011 indexed 10 m / 5 m image pairs** across all four datasets.
+The 5 m reference imagery was resampled to the 10 m spatial grid using bilinear resampling.
 
-### Dataset Coverage
+### Configuration
 
-| Dataset | Pairs Processed | Failed |
+- Source: 5 m imagery
+- Target: 10 m grid
+- Input size: `256 × 256`
+- Output size: `128 × 128`
+- Bands: 4
+- Data type: `float32`
+- CRS preserved
+- Original values were not overwritten
+
+### Resampling Results
+
+| Dataset | Successful | Failed |
 |---|---:|---:|
 | ANJI | 2,312 | 0 |
 | ARM | 15,859 | 0 |
@@ -270,386 +192,400 @@ Processed the complete set of **36,011 indexed 10 m / 5 m image pairs** across a
 | ES-IC3XG | 8,822 | 0 |
 | **Total** | **36,011** | **0** |
 
-### Preprocessing Operations
+### Output
 
-- Read verified 10 m / 5 m image pairs.
-- Resampled the 5 m reference imagery to the corresponding 10 m grid.
-- Used bilinear resampling.
-- Preserved the four spectral bands:
-  - B
-  - G
-  - R
-  - NIR
-- Converted processed outputs to `float32`.
-- Verified CRS consistency.
-- Verified matching spatial bounds.
-- Used the corresponding 10 m dimensions for the processed output.
-- Preserved negative and zero pixel values.
-- Did not apply arbitrary clipping or replacement.
-- Preserved original source imagery.
+Resampled data was stored separately under:
 
-### Output Directory
+`data/processed/resampled_05m_to_10m_final`
 
-```text
-data/
-└── processed/
-    └── resampled_05m_to_10m_final/
-```
+### Validation
 
----
-
-## Phase 5 TIFF Validation
-
-All **36,011 processed TIFF files** were independently validated.
-
-Validation confirmed:
+All 36,011 generated files were validated for:
 
 - 4 bands
-- 128 × 128 dimensions
-- `float32` datatype
-- CRS present
-- 10 m spatial resolution
-- Valid TIFF structure
+- `128 × 128` dimensions
+- `float32` data type
+- valid CRS
+- 10 m resolution
+- finite pixel values
 
-```text
-Total TIFFs : 36,011
-Invalid     : 0
-STATUS      : PASS
-```
+Pixel validation:
 
----
+- Total pixels: **2,360,016,896**
+- NaN: **0**
+- +Inf: **0**
+- -Inf: **0**
 
-## Phase 5 Pixel Validation
-
-A total of **2,360,016,896 pixels** were validated.
-
-| Metric | Result |
-|---|---:|
-| Total pixels | 2,360,016,896 |
-| NaN pixels | 0 |
-| +Inf pixels | 0 |
-| -Inf pixels | 0 |
-| Finite pixels | 2,360,016,896 |
-| Global minimum | -1024.0 |
-| Global maximum | 12,323.0 |
-| Global mean | 1,338.0312 |
-| Global standard deviation | 1,014.7992 |
-
-```text
-STATUS : PASS
-```
-
-### Data Preservation
-
-Negative values were retained because Phase 4 identified negative values in the original imagery but did not establish them as invalid NoData values.
-
-Therefore, the preprocessing pipeline does not arbitrarily remove or clip negative values.
-
-### Result
-
-Phase 5 successfully produced and validated:
-
-- 36,011 processed TIFFs
-- 4 bands per TIFF
-- 128 × 128 dimensions
-- `float32` pixel values
-- 10 m spatial resolution
-- All four source datasets
-- 0 NaN values
-- 0 infinite values
-
-Original source imagery remains unchanged.
+Negative values were preserved intentionally.
 
 ---
 
 # Phase 6 — Dataset Preparation
 
-**Status:** Pending
+**Status:** ✅ Completed
 
-### Objective
+Phase 6 prepared the final model-ready dataset from all four source datasets.
 
-Prepare the final machine-learning-ready dataset from the validated Phase 5 outputs.
+## Dataset Split
 
-### Planned Work
+A spatially grouped train/validation/test split was created using random seed `42`.
 
-1. Create the final train/validation/test split across all four datasets.
-2. Apply spatial grouping to prevent data leakage.
-3. Ensure no image pair appears in multiple splits.
-4. Ensure spatially related groups do not cross train, validation, and test sets.
-5. Generate the final LR/HR dataset structure required by the model.
-6. Calculate normalization statistics using the training split only.
-7. Apply training-derived normalization parameters to validation and test data.
-8. Validate the prepared dataset.
-9. Verify the final number of training, validation, and test samples.
-10. Document the split and normalization process.
+### Final Split
 
-### Data Leakage Checks
+| Split | Pairs | Percentage |
+|---|---:|---:|
+| Train | 25,274 | 70.18% |
+| Validation | 5,351 | 14.86% |
+| Test | 5,386 | 14.96% |
+| **Total** | **36,011** | **100%** |
 
-Data leakage will be explicitly checked during Phase 6.
+### Spatial Groups
 
-The validation will ensure:
+| Split | Spatial Groups |
+|---|---:|
+| Train | 1,274 |
+| Validation | 273 |
+| Test | 273 |
+| **Total** | **1,820** |
 
-- No duplicate image pair crosses splits.
-- No spatial group crosses splits.
-- Validation data is not used for training statistics.
-- Test data is not used for training statistics.
-- Normalization statistics are calculated from training data only.
-- The same normalization parameters are used consistently for validation and test data.
+Spatial leakage check: **PASS**
 
-### Result Expected
+No spatial group was shared between train, validation, and test sets.
 
-A validated machine-learning-ready dataset containing:
+### Dataset-wise Split
 
-```text
-Train
-├── LR
-└── HR
-
-Validation
-├── LR
-└── HR
-
-Test
-├── LR
-└── HR
-```
+| Dataset | Train | Validation | Test |
+|---|---:|---:|---:|
+| ANJI | 1,591 | 397 | 324 |
+| ARM | 11,221 | 2,394 | 2,244 |
+| BAMBENW2 | 6,455 | 1,270 | 1,293 |
+| ES-IC3XG | 6,007 | 1,290 | 1,525 |
+| **Total** | **25,274** | **5,351** | **5,386** |
 
 ---
 
+## Training Normalization
+
+Normalization statistics were calculated using the **training split only**.
+
+Shared statistics were calculated from the training LR and HR imagery.
+
+### Band Order
+
+`B, G, R, NIR`
+
+### Training Mean
+
+```text
+B   = 575.649242752074
+G   = 905.3226258483389
+R   = 1207.7928789200828
+NIR = 2689.315863988595
+```
+
+### Training Standard Deviation
+
+```text
+B   = 293.7336973408132
+G   = 449.58579242349714
+R   = 807.6885239775344
+NIR = 785.8497942488485
+```
+
+Normalization formula:
+
+```text
+normalized = (pixel - mean) / std
+```
+
+No clipping was applied.
+
+Validation and test data were normalized using the same training-derived statistics.
+
+---
+
+## Model-Ready Dataset
+
+The final model-ready dataset contains:
+
+- 4-channel LR input
+- 4-channel HR target
+- normalized float32 TIFFs
+- separate train/validation/test directories
+- training-only normalization statistics
+
+### Final Counts
+
+| Split | LR | HR |
+|---|---:|---:|
+| Train | 25,274 | 25,274 |
+| Validation | 5,351 | 5,351 |
+| Test | 5,386 | 5,386 |
+| **Total** | **36,011** | **36,011** |
+
+Model-ready dataset validation:
+
+**PASS**
+
+- Expected pairs: 36,011
+- Validated pairs: 36,011
+- Failed pairs: 0
+
+---
 # Phase 7 — Model Development
 
-**Status:** Pending
+**Status:** ✅ Completed
 
-### Objective
+Phase 7 focused on designing, implementing, validating, and evaluating the 4-band multispectral super-resolution CNN using the final Phase 6 model-ready dataset.
 
-Develop the final **4-band 2× multispectral super-resolution CNN** using the prepared dataset.
+## Completed
 
-### Planned Work
+- Implemented a 4-band multispectral super-resolution CNN.
+- Input bands: B, G, R, NIR.
+- Input size: `128 × 128`.
+- Output size: `256 × 256`.
+- Implemented 2× spatial upscaling.
+- Implemented residual blocks and PixelShuffle-based upsampling.
+- Implemented L1 loss.
+- Implemented PyTorch CPU training.
+- Implemented training and validation loss monitoring.
+- Implemented best-model checkpoint saving.
+- Implemented test-set evaluation.
+- Implemented MAE, RMSE, PSNR, and SSIM metrics.
+- Implemented evaluation in normalized and original radiometric space.
+- Implemented per-band evaluation.
+- Generated and validated a 4-band 5 m prediction GeoTIFF.
+- Completed a 3-epoch development run using the full Phase 6 training dataset.
 
-- Define the final 4-channel model architecture.
-- Input tensor:
-  - 4 channels
-  - 128 × 128
-- Output tensor:
-  - 4 channels
-  - 256 × 256
-- Implement the super-resolution network.
-- Define the training loss.
-- Implement the training pipeline.
-- Implement checkpoint saving.
-- Implement validation during training.
-- Ensure the model uses the final Phase 6 prepared dataset.
+## Model Configuration
 
-### Model Requirements
+- Framework: PyTorch
+- Device: CPU
+- Input channels: 4
+- Output channels: 4
+- Input tensor: `(4, 128, 128)`
+- Output tensor: `(4, 256, 256)`
+- Batch size: 4
+- Learning rate: `1e-4`
+- Loss: L1
+- Model parameters: 484,740
+- Upscaling factor: 2×
 
-The final model must:
+## Development Training Run
 
-- Accept B, G, R, NIR input.
-- Perform 2× spatial upsampling.
-- Produce B, G, R, NIR output.
-- Preserve spectral information.
-- Preserve radiometric information.
-- Be compatible with the project's CPU-based development environment.
+The development run used the full Phase 6 training and validation splits:
+
+- Training samples: **25,274**
+- Validation samples: **5,351**
+- Test samples: **5,386**
+
+### Training Results
+
+| Epoch | Training Loss | Validation Loss |
+|---|---:|---:|
+| 1 | 0.238552 | 0.197748 |
+| 2 | 0.189601 | 0.186061 |
+| 3 | 0.183255 | 0.181112 |
+
+The best development checkpoint was saved at **Epoch 3**, with a validation L1 loss of **0.181112**.
+
+### Model Checkpoint
+
+```text
+results/model_training/models/best_model.pth
+```
+
+Training history:
+
+```text
+results/model_training/training_history.json
+```
+
+## Test Evaluation
+
+The model was evaluated on the complete held-out test set containing **5,386 samples**.
+
+### Normalized-Space Metrics
+
+| Metric | Result |
+|---|---:|
+| MAE | 0.151009 |
+| RMSE | 0.210208 |
+| PSNR | 31.0878 dB |
+| SSIM | 0.858077 |
+
+### Original Radiometric-Space Metrics
+
+| Metric | Result |
+|---|---:|
+| MAE | 85.418433 |
+| RMSE | 125.299938 |
+| PSNR | 31.6288 dB |
+
+### Normalized Per-Band MAE
+
+| Band | MAE |
+|---|---:|
+| B | 0.182657 |
+| G | 0.136120 |
+| R | 0.121431 |
+| NIR | 0.163830 |
+
+### Normalized Per-Band RMSE
+
+| Band | RMSE |
+|---|---:|
+| B | 0.244224 |
+| G | 0.185240 |
+| R | 0.162068 |
+| NIR | 0.225387 |
+
+### Per-Band SSIM
+
+| Band | SSIM |
+|---|---:|
+| B | 0.801576 |
+| G | 0.865310 |
+| R | 0.866573 |
+| NIR | 0.898850 |
+
+### Original Radiometric Per-Band MAE
+
+| Band | MAE |
+|---|---:|
+| B | 53.652440 |
+| G | 61.197463 |
+| R | 98.078349 |
+| NIR | 128.745477 |
+
+### Original Radiometric Per-Band RMSE
+
+| Band | RMSE |
+|---|---:|
+| B | 71.736811 |
+| G | 83.281047 |
+| R | 130.900536 |
+| NIR | 177.120275 |
+
+## Prediction Artifact
+
+A representative prediction was generated from the held-out test set and saved as:
+
+```text
+results/model_evaluation/prediction_4band.tif
+```
+
+The prediction GeoTIFF was independently validated:
+
+- File exists: **PASS**
+- Bands: **4**
+- Spatial dimensions: `256 × 256`
+- Data type: `float32`
+- CRS: `EPSG:32650`
+- Spatial resolution: `5 m × 5 m`
+- All prediction values finite: **PASS**
+
+Prediction value range:
+
+```text
+Minimum: -3.0747695
+Maximum:  3.6279116
+```
+
+The complete test evaluation results were saved to:
+
+```text
+results/model_evaluation/test_evaluation.json
+```
+
+## Phase 7 Completion Criteria
+
+The following Phase 7 requirements have been completed:
+
+- 4-band model architecture implemented: **PASS**
+- 2× spatial upscaling implemented: **PASS**
+- Model input/output dimensions verified: **PASS**
+- Training pipeline verified: **PASS**
+- CPU development training completed: **PASS**
+- Best checkpoint saved and verified: **PASS**
+- Full test-set evaluation completed: **PASS**
+- Normalized-space metrics calculated: **PASS**
+- Original radiometric-space metrics calculated: **PASS**
+- Per-band metrics calculated: **PASS**
+- Test prediction generated: **PASS**
+- Prediction GeoTIFF independently validated: **PASS**
+- Evaluation results saved: **PASS**
+
+**Phase 7 is complete.**
 
 ---
 
 # Phase 8 — Model Training
 
-**Status:** Pending
+**Status:** ⏳ Pending
 
-### Planned Work
+Planned work:
 
-- Train the final model using the Phase 6 training dataset.
-- Monitor training loss.
-- Monitor validation loss.
-- Save the best-performing checkpoint.
+- Define the final training configuration based on Phase 7 development results.
+- Train the finalized model using the Phase 6 training split.
+- Monitor training and validation loss.
+- Save the final/best model checkpoint.
 - Record training history.
-- Compare training and validation behavior.
-- Ensure test data is not used during training.
+- Verify reproducibility and training configuration.
 
-### Training Outputs
-
-Expected outputs include:
-
-```text
-results/
-└── model_training/
-    ├── models/
-    │   └── best_model.pth
-    └── training_history.json
-```
+Phase 8 begins after the completion of Phase 7 model development.
 
 ---
 
 # Phase 9 — Model Evaluation
 
-**Status:** Pending
+**Status:** ⏳ Pending
 
-### Objective
+Planned evaluation:
 
-Evaluate the trained super-resolution model on the held-out test dataset.
-
-### Planned Evaluation
-
-Compare:
-
-```text
-LR Input
-   │
-   ▼
-Super-Resolution Model
-   │
-   ▼
-Predicted HR
-   │
-   └──────────────┐
-                  ▼
-              Reference HR
-```
-
-### Evaluation Metrics
-
-The model will be evaluated using metrics such as:
-
-- MAE
-- RMSE
-- PSNR
-- SSIM
-
-Metrics will be calculated:
-
-- Overall
-- Per spectral band
-- Across the test dataset
-
-### Spectral and Radiometric Evaluation
-
-Additional analysis will examine:
-
-- Band-wise errors
-- Spectral consistency
-- Radiometric differences
-- Prediction range
-- Preservation of spatial details
-- Preservation of spectral relationships
-
-### Visual Evaluation
-
-Representative test samples will be compared using:
-
-- LR input
-- Predicted HR
-- Reference HR
-
-### Hallucination Analysis
-
-Potential hallucinated or unsupported high-frequency details will be investigated during Phase 9.
-
-The analysis will compare predicted details against the reference HR imagery rather than assuming that visually sharp output is automatically correct.
-
-Potential indicators include:
-
-- Incorrect spatial structures
-- Artificial edges
-- Spectral inconsistencies
-- Radiometric deviations
-- Details present in prediction but unsupported by reference imagery
+- Evaluate the final Phase 8 trained model on the held-out test set.
+- Calculate:
+  - MAE
+  - RMSE
+  - PSNR
+  - SSIM
+- Evaluate normalized and original radiometric outputs.
+- Perform per-band analysis.
+- Inspect representative predictions.
+- Compare predictions with HR reference imagery.
 
 ---
 
 # Phase 10 — Final Analysis
 
-**Status:** Pending
+**Status:** ⏳ Pending
 
-### Planned Work
+Planned analysis:
 
-Analyze the final model results and determine:
-
-- Overall reconstruction quality
-- Band-specific performance
-- Spectral fidelity
-- Radiometric fidelity
-- Spatial reconstruction quality
-- Generalization across datasets
-- Strengths and limitations of the model
-
-### Potential Downstream Analysis
-
-Where appropriate, the final analysis may examine whether the super-resolved imagery maintains useful information for:
-
-- Land-cover classification
-- NDVI analysis
-- Multispectral image interpretation
+- Analyze model performance across B, G, R, and NIR.
+- Analyze spatial reconstruction quality.
+- Analyze spectral and radiometric fidelity.
+- Examine errors and failure cases.
+- Assess suitability for downstream applications.
+- Analyze potential impact on NDVI and land-cover classification.
 
 ---
 
 # Phase 11 — Documentation & Finalization
 
-**Status:** Pending
+**Status:** ⏳ Pending
 
-### Planned Work
+Planned work:
 
-- Finalize README documentation.
-- Finalize `PHASE_TRACKER.md`.
-- Document model architecture.
-- Document training configuration.
-- Document evaluation results.
-- Document limitations.
-- Document final conclusions.
-- Clean unnecessary temporary files.
-- Verify repository structure.
-- Verify Git status.
-- Commit final project changes.
-- Push the final project to GitHub.
+- Finalize README.
+- Finalize Phase Tracker.
+- Document methodology.
+- Document final model configuration.
+- Document final training and evaluation results.
+- Add final visualizations and analysis.
+- Clean repository structure.
+- Verify reproducibility.
+- Final Git commit and GitHub push.
 
 ---
 
-# Overall Project Status
-
-| Phase | Status |
-|---|---|
-| Phase 1 — Project Setup | ✅ Completed |
-| Phase 2 — Data Extraction | ✅ Completed |
-| Phase 3 — Data Verification | ✅ Completed |
-| Phase 4 — Data Quality Audit | ✅ Completed |
-| Phase 5 — Data Preprocessing | ✅ Completed |
-| Phase 6 — Dataset Preparation | ⏳ Pending |
-| Phase 7 — Model Development | ⏳ Pending |
-| Phase 8 — Model Training | ⏳ Pending |
-| Phase 9 — Model Evaluation | ⏳ Pending |
-| Phase 10 — Final Analysis | ⏳ Pending |
-| Phase 11 — Documentation & Finalization | ⏳ Pending |
-
----
-
-# Data Preservation Principle
-
-The project follows the principle of preserving original data.
-
-The following rules are maintained:
-
-- Original extracted imagery is never overwritten.
-- Original TIFF files are not modified.
-- Generated preprocessing outputs are stored separately.
-- Audit outputs are stored separately.
-- Statistical screening does not automatically delete data.
-- Any model-ready transformations are generated into separate directories.
-- Final datasets are derived from validated source data.
-
----
-
-# Current Next Step
-
-**Phase 6 — Dataset Preparation**
-
-The immediate next task is to prepare the final train/validation/test dataset from the validated Phase 5 outputs.
-
-Phase 6 will focus particularly on:
-
-- Spatially safe dataset splitting
-- Data leakage prevention
-- LR/HR dataset generation
-- Training-only normalization statistics
-- Prepared dataset validation
-
-Only after Phase 6 is validated will the project proceed to the final model development and training stages.

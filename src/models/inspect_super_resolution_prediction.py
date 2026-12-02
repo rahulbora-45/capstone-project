@@ -172,7 +172,7 @@ def main():
     # --------------------------------------------------------
 
     lr_files = sorted(
-        TEST_LR_DIR.glob("*.tif")
+        TEST_LR_DIR.rglob("*.tif")
     )
 
     if not lr_files:
@@ -210,18 +210,19 @@ def main():
             start=1,
         ):
 
+            # ------------------------------------------------
+            # Map LR file to corresponding HR file
+            # ------------------------------------------------
+
             hr_path = (
                 TEST_HR_DIR
-                / lr_path.name.replace(
-                    "_10m.tif",
-                    "_05m.tif",
-                )
+                / lr_path.relative_to(TEST_LR_DIR)
             )
 
             if not hr_path.exists():
                 raise RuntimeError(
                     f"Missing HR pair for: "
-                    f"{lr_path.name}"
+                    f"{lr_path}"
                 )
 
             # ------------------------------------------------
@@ -229,12 +230,14 @@ def main():
             # ------------------------------------------------
 
             with rasterio.open(lr_path) as src:
+
                 lr_array = (
                     src.read()
                     .astype("float32")
                 )
 
             with rasterio.open(hr_path) as src:
+
                 hr_array = (
                     src.read()
                     .astype("float32")
@@ -258,6 +261,61 @@ def main():
                 .cpu()
                 .numpy()
             )
+
+            # ------------------------------------------------
+            # Save first test prediction for inspection
+            # ------------------------------------------------
+
+            if total_samples == 0:
+
+                prediction_output_dir = (
+                    PROJECT_ROOT
+                    / "results"
+                    / "model_evaluation"
+                )
+
+                prediction_output_dir.mkdir(
+                    parents=True,
+                    exist_ok=True,
+                )
+
+                prediction_output_path = (
+                    prediction_output_dir
+                    / "prediction_4band.tif"
+                )
+
+                # Copy spatial metadata from HR reference
+                with rasterio.open(
+                    hr_path
+                ) as src:
+
+                    prediction_profile = (
+                        src.profile.copy()
+                    )
+
+                prediction_profile.update(
+                    dtype="float32",
+                    count=4,
+                    height=256,
+                    width=256,
+                )
+
+                with rasterio.open(
+                    prediction_output_path,
+                    "w",
+                    **prediction_profile,
+                ) as dst:
+
+                    dst.write(
+                        prediction_array.astype(
+                            "float32"
+                        )
+                    )
+
+                print(
+                    f"Prediction saved to: "
+                    f"{prediction_output_path}"
+                )
 
             # ------------------------------------------------
             # Difference
@@ -306,8 +364,11 @@ def main():
                 data_range = 1.0
 
             if rmse == 0:
+
                 psnr = float("inf")
+
             else:
+
                 psnr = (
                     20
                     * math.log10(

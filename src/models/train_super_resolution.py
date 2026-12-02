@@ -51,29 +51,56 @@ torch.manual_seed(SEED)
 class SuperResolutionDataset(Dataset):
     """Dataset for paired 4-band LR and HR TIFF images."""
 
-    def __init__(self, lr_dir, hr_dir):
-        self.lr_dir = Path(lr_dir)
-        self.hr_dir = Path(hr_dir)
-
-        self.lr_files = sorted(self.lr_dir.glob("*.tif"))
-
-        if not self.lr_files:
-            raise RuntimeError(f"No LR TIFF files found in {self.lr_dir}")
+    def __init__(self, lr_root, hr_root):
+        self.lr_root = Path(lr_root)
+        self.hr_root = Path(hr_root)
 
         self.pairs = []
 
-        for lr_path in self.lr_files:
-            hr_path = self.hr_dir / lr_path.name.replace(
-                "_10m.tif",
-                "_05m.tif",
-            )
+        # Phase 6 model-ready dataset structure:
+        #
+        # lr_root/
+        #   ANJI/*.tif
+        #   ARM/*.tif
+        #   BAMBENW2/*.tif
+        #   ES-IC3XG/*.tif
+        #
+        # hr_root/
+        #   ANJI/*.tif
+        #   ARM/*.tif
+        #   BAMBENW2/*.tif
+        #   ES-IC3XG/*.tif
+        #
+        # LR and HR files use the same output filename.
 
-            if not hr_path.exists():
+        for dataset_dir in sorted(self.lr_root.iterdir()):
+
+            if not dataset_dir.is_dir():
+                continue
+
+            dataset_name = dataset_dir.name
+            hr_dataset_dir = self.hr_root / dataset_name
+
+            if not hr_dataset_dir.exists():
                 raise RuntimeError(
-                    f"Missing HR pair for: {lr_path.name}"
+                    f"Missing HR dataset directory: {hr_dataset_dir}"
                 )
 
-            self.pairs.append((lr_path, hr_path))
+            for lr_path in sorted(dataset_dir.glob("*.tif")):
+
+                hr_path = hr_dataset_dir / lr_path.name
+
+                if not hr_path.exists():
+                    raise RuntimeError(
+                        f"Missing HR pair for: {lr_path}"
+                    )
+
+                self.pairs.append((lr_path, hr_path))
+
+        if not self.pairs:
+            raise RuntimeError(
+                f"No LR/HR TIFF pairs found in {self.lr_root}"
+            )
 
     def __len__(self):
         return len(self.pairs)
@@ -104,12 +131,18 @@ def validate_model(model, dataloader, loss_function):
     total_samples = 0
 
     with torch.no_grad():
+
         for lr, hr in dataloader:
+
             lr = lr.to(DEVICE)
             hr = hr.to(DEVICE)
 
             prediction = model(lr)
-            loss = loss_function(prediction, hr)
+
+            loss = loss_function(
+                prediction,
+                hr,
+            )
 
             batch_size = lr.size(0)
 
@@ -139,8 +172,15 @@ def main():
     # Output directories
     # --------------------------------------------------------
 
-    MODEL_DIR.mkdir(parents=True, exist_ok=True)
-    OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
+    MODEL_DIR.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
+
+    OUTPUT_ROOT.mkdir(
+        parents=True,
+        exist_ok=True,
+    )
 
     # --------------------------------------------------------
     # Datasets
@@ -294,8 +334,17 @@ def main():
     # Save training history
     # --------------------------------------------------------
 
-    with open(HISTORY_FILE, "w", encoding="utf-8") as file:
-        json.dump(history, file, indent=4)
+    with open(
+        HISTORY_FILE,
+        "w",
+        encoding="utf-8",
+    ) as file:
+
+        json.dump(
+            history,
+            file,
+            indent=4,
+        )
 
     print()
     print("=" * 70)

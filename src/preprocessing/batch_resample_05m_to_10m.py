@@ -5,41 +5,54 @@ import rasterio
 from rasterio.enums import Resampling
 
 
-PAIR_CSV = Path("results/audit/pair_validation.csv")
-EXTRACTED_ROOT = Path("data/extracted")
-OUTPUT_ROOT = Path("data/processed/resampled_05m_to_10m")
+PROJECT_ROOT = Path(r"D:\Capstone-Project")
+
+EXTRACTED_ROOT = PROJECT_ROOT / "data" / "extracted"
+OUTPUT_ROOT = PROJECT_ROOT / "data" / "processed" / "resampled_05m_to_10m_final"
+
+DATASETS = [
+    "ANJI",
+    "ARM",
+    "BAMBENW2",
+    "ES-IC3XG",
+]
 
 
-def build_tiff_index():
-    """Build a filename → actual TIFF path index."""
+def get_tiff_path(dataset_root: Path, value: str) -> Path:
+    """
+    Convert an index path containing '.zip/' into the corresponding
+    extracted filesystem path.
+    """
 
-    print("Building TIFF file index...")
+    value = str(value)
 
-    index = {}
+    if ".zip/" not in value:
+        raise ValueError(f"Unexpected index path format: {value}")
 
-    for path in EXTRACTED_ROOT.rglob("*.tif"):
-        filename = path.name
+    archive_part, internal_part = value.split(".zip/", 1)
 
-        if filename in index:
-            raise ValueError(
-                f"Duplicate TIFF filename found:\n"
-                f"  {index[filename]}\n"
-                f"  {path}"
-            )
+    archive_name = Path(archive_part).name + ".zip"
+    extracted_folder = archive_name.replace(".zip", "")
 
-        index[filename] = path
-
-    print(f"Indexed TIFF files: {len(index)}")
-
-    return index
+    return (
+        dataset_root
+        / extracted_folder
+        / Path(internal_part)
+    )
 
 
-def resample_pair(input_05m: Path, reference_10m: Path, output_path: Path):
-    """Resample one 5m image onto the corresponding 10m grid."""
+def resample_pair(
+    input_05m: Path,
+    reference_10m: Path,
+    output_path: Path,
+):
+    """
+    Resample a 5m 4-band image onto the corresponding 10m grid.
+    Output is float32.
+    """
 
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-
-    with rasterio.open(input_05m) as src_05m, rasterio.open(reference_10m) as src_10m:
+    with rasterio.open(input_05m) as src_05m, \
+         rasterio.open(reference_10m) as src_10m:
 
         if src_05m.count != 4:
             raise ValueError(
@@ -52,7 +65,15 @@ def resample_pair(input_05m: Path, reference_10m: Path, output_path: Path):
             )
 
         if src_05m.crs != src_10m.crs:
-            raise ValueError("CRS mismatch")
+            raise ValueError(
+                f"CRS mismatch: 05m={src_05m.crs}, "
+                f"10m={src_10m.crs}"
+            )
+
+        if src_05m.bounds != src_10m.bounds:
+            raise ValueError(
+                "Spatial bounds mismatch between 05m and 10m images"
+            )
 
         profile = src_05m.profile.copy()
 
@@ -62,110 +83,137 @@ def resample_pair(input_05m: Path, reference_10m: Path, output_path: Path):
             width=src_10m.width,
             transform=src_10m.transform,
             crs=src_10m.crs,
-            count=src_05m.count,
+            count=4,
             dtype="float32",
         )
 
+        output_path.parent.mkdir(parents=True, exist_ok=True)
+
         with rasterio.open(output_path, "w", **profile) as dst:
 
-            for band in range(1, src_05m.count + 1):
+            for band in range(1, 5):
 
                 data = src_05m.read(
                     band,
-                    out_shape=(src_10m.height, src_10m.width),
+                    out_shape=(
+                        src_10m.height,
+                        src_10m.width,
+                    ),
                     resampling=Resampling.bilinear,
-                )
+                ).astype("float32")
 
                 dst.write(data, band)
 
 
 def main():
 
-    if not PAIR_CSV.exists():
-        raise FileNotFoundError(
-            f"Pair validation file not found: {PAIR_CSV}"
-        )
+    print("=" * 70)
+    print("PHASE 5 — FINAL 5m → 10m PREPROCESSING")
+    print("=" * 70)
+    print()
 
     if not EXTRACTED_ROOT.exists():
         raise FileNotFoundError(
             f"Extracted data directory not found: {EXTRACTED_ROOT}"
         )
 
-    pairs = pd.read_csv(PAIR_CSV)
+    OUTPUT_ROOT.mkdir(parents=True, exist_ok=True)
 
-    valid_pairs = pairs[pairs["status"] == "OK"]
+    overall_success = 0
+    overall_failed = 0
 
-    print("=" * 70)
-    print("BATCH 5m → 10m PREPROCESSING")
-    print("=" * 70)
-    print(f"Validated pairs: {len(valid_pairs)}")
-    print()
+    for dataset in DATASETS:
 
-    # Find the real locations of all extracted TIFF files.
-    tiff_index = build_tiff_index()
+        print("=" * 70)
+        print(f"DATASET: {dataset}")
+        print("=" * 70)
 
-    print()
+        dataset_root = EXTRACTED_ROOT / dataset / dataset
+        index_path = dataset_root / "index.csv"
 
-    success = 0
-    skipped = 0
-    failed = 0
-
-    for i, row in enumerate(valid_pairs.itertuples(index=False), start=1):
-
-        filename_10m = Path(row.lr_file).name
-        filename_05m = Path(row.hr_file).name
-
-        print(f"[{i}/{len(valid_pairs)}] {filename_05m}")
-
-        if filename_10m not in tiff_index:
-            failed += 1
-            print(f"  → FAILED: 10m file not found: {filename_10m}")
+        if not index_path.exists():
+            print(f"ERROR: index.csv not found: {index_path}")
+            overall_failed += 1
             continue
 
-        if filename_05m not in tiff_index:
-            failed += 1
-            print(f"  → FAILED: 05m file not found: {filename_05m}")
-            continue
+        df = pd.read_csv(index_path, sep="\t")
 
-        input_10m = tiff_index[filename_10m]
-        input_05m = tiff_index[filename_05m]
+        print(f"Indexed pairs: {len(df)}")
+        print()
 
-        output_name = filename_05m.replace(
-            ".tif",
-            "_resampled_10m.tif"
-        )
+        dataset_success = 0
+        dataset_failed = 0
 
-        output_path = OUTPUT_ROOT / output_name
+        for i, row in enumerate(df.itertuples(index=False), start=1):
 
-        if output_path.exists():
-            output_path.unlink()
-            print("  → Existing output removed; regenerating as float32")
-            
+            try:
 
-        try:
+                input_10m = get_tiff_path(
+                    dataset_root,
+                    row.b2b3b4b8_10m,
+                )
 
-            resample_pair(
-                input_05m=input_05m,
-                reference_10m=input_10m,
-                output_path=output_path,
-            )
+                input_05m = get_tiff_path(
+                    dataset_root,
+                    row.b2b3b4b8_05m,
+                )
 
-            success += 1
-            print("  → SUCCESS")
+                if not input_10m.exists():
+                    raise FileNotFoundError(
+                        f"10m file not found: {input_10m}"
+                    )
 
-        except Exception as e:
+                if not input_05m.exists():
+                    raise FileNotFoundError(
+                        f"05m file not found: {input_05m}"
+                    )
 
-            failed += 1
-            print(f"  → FAILED: {e}")
+                output_name = (
+                    input_05m.stem + "_resampled_10m.tif"
+                )
 
-    print()
+                output_path = OUTPUT_ROOT / dataset / output_name
+
+                if output_path.exists():
+                    print(
+                        f"[{i}/{len(df)}] SKIPPED — output already exists"
+                    )
+                    continue
+
+                print(
+                    f"[{i}/{len(df)}] "
+                    f"{input_05m.name}"
+                )
+
+                resample_pair(
+                    input_05m=input_05m,
+                    reference_10m=input_10m,
+                    output_path=output_path,
+                )
+
+                dataset_success += 1
+                overall_success += 1
+
+                print("  → SUCCESS")
+
+            except Exception as e:
+
+                dataset_failed += 1
+                overall_failed += 1
+
+                print(f"  → FAILED: {e}")
+
+        print()
+        print(f"{dataset} SUCCESS : {dataset_success}")
+        print(f"{dataset} FAILED  : {dataset_failed}")
+        print()
+
     print("=" * 70)
-    print("BATCH PREPROCESSING COMPLETE")
+    print("PHASE 5 PREPROCESSING COMPLETE")
     print("=" * 70)
-    print(f"Successful : {success}")
-    print(f"Skipped    : {skipped}")
-    print(f"Failed     : {failed}")
-    print(f"Total      : {len(valid_pairs)}")
+    print(f"Successful : {overall_success}")
+    print(f"Failed     : {overall_failed}")
+    print(f"Output     : {OUTPUT_ROOT}")
     print("=" * 70)
 
 

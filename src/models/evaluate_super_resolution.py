@@ -164,12 +164,12 @@ def main():
         normalization_stats = json.load(file)
 
     shared_mean = torch.tensor(
-    normalization_stats["shared_mean"],
+    normalization_stats["mean"],
     dtype=torch.float32,
 )
 
     shared_std = torch.tensor(
-    normalization_stats["shared_std"],
+    normalization_stats["std"],
     dtype=torch.float32,
 )
 
@@ -195,8 +195,8 @@ def main():
     # --------------------------------------------------------
 
     lr_files = sorted(
-        TEST_LR_DIR.glob("*.tif")
-    )
+    TEST_LR_DIR.rglob("*.tif")
+)
 
     if not lr_files:
         raise RuntimeError(
@@ -241,12 +241,9 @@ def main():
         ):
 
             hr_path = (
-                TEST_HR_DIR
-                / lr_path.name.replace(
-                    "_10m.tif",
-                    "_05m.tif",
-                )
-            )
+    TEST_HR_DIR
+    / lr_path.relative_to(TEST_LR_DIR)
+)
 
             if not hr_path.exists():
                 raise RuntimeError(
