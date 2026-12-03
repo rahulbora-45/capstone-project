@@ -16,7 +16,7 @@ from src.models.super_resolution_cnn import SuperResolutionCNN
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 DATASET_ROOT = PROJECT_ROOT / "data" / "prepared" / "dataset"
-OUTPUT_ROOT = PROJECT_ROOT / "results" / "model_training"
+OUTPUT_ROOT = PROJECT_ROOT / "results" / "model_training" / "final"
 
 MODEL_DIR = OUTPUT_ROOT / "models"
 HISTORY_FILE = OUTPUT_ROOT / "training_history.json"
@@ -28,7 +28,7 @@ VAL_LR_DIR = DATASET_ROOT / "val" / "lr"
 VAL_HR_DIR = DATASET_ROOT / "val" / "hr"
 
 BATCH_SIZE = 4
-NUM_EPOCHS = 3
+NUM_EPOCHS = 10
 LEARNING_RATE = 1e-4
 
 NUM_WORKERS = 0
