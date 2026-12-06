@@ -109,3 +109,14 @@ desktop.ini
 # ========================================
 output/
 cache/
+
+
+# ========================================
+# Phase 9 - Selected evaluation deliverables
+# ========================================
+!results/model_evaluation/
+results/model_evaluation/*
+!results/model_evaluation/*.json
+!results/model_evaluation/visualizations/
+results/model_evaluation/visualizations/*
+!results/model_evaluation/visualizations/*.png

@@ -1,0 +1,597 @@
+{
+    "checkpoint_epoch": 10,
+    "test_samples": 5386,
+    "metrics_space": "normalized",
+    "aggregation": "Arithmetic mean of per-image metrics. Per-band metrics are also averaged per image.",
+    "bicubic_configuration": {
+        "mode": "bicubic",
+        "align_corners": false,
+        "scale_factor": 2
+    },
+    "overall": {
+        "cnn": {
+            "mae": 0.09388775407031284,
+            "rmse": 0.1347646030990922,
+            "psnr": 35.22790161732086,
+            "ssim": 0.9310439471851619,
+            "per_band_mae": {
+                "B": 0.11689292528343896,
+                "G": 0.08579204438929991,
+                "R": 0.065384562244183,
+                "NIR": 0.10748148456525723
+            },
+            "per_band_rmse": {
+                "B": 0.1613953161501902,
+                "G": 0.11911762056604576,
+                "R": 0.09010823298144686,
+                "NIR": 0.14555216486425016
+            },
+            "per_band_ssim": {
+                "B": 0.8977815659885232,
+                "G": 0.9277145839699211,
+                "R": 0.9527022204668424,
+                "NIR": 0.945977418315361
+            }
+        },
+        "bicubic": {
+            "mae": 0.10719602336263927,
+            "rmse": 0.15548723618494376,
+            "psnr": 33.98099749186901,
+            "ssim": 0.921754888903462,
+            "per_band_mae": {
+                "B": 0.1347096649956856,
+                "G": 0.09852560318251148,
+                "R": 0.0731321507348996,
+                "NIR": 0.12241667447175252
+            },
+            "per_band_rmse": {
+                "B": 0.18753574677351192,
+                "G": 0.13787385524481235,
+                "R": 0.1030189501439113,
+                "NIR": 0.16611549949755555
+            },
+            "per_band_ssim": {
+                "B": 0.8827880099632655,
+                "G": 0.9171110193405266,
+                "R": 0.9501823289419233,
+                "NIR": 0.9369381973681323
+            }
+        },
+        "improvement": {
+            "mae": {
+                "absolute_reduction": 0.013308269292326425,
+                "reduction_percent": 12.414890846561683
+            },
+            "rmse": {
+                "absolute_reduction": 0.020722633085851566,
+                "reduction_percent": 13.327546102371452
+            },
+            "psnr": {
+                "absolute_improvement": 1.2469041254518487
+            },
+            "ssim": {
+                "absolute_improvement": 0.009289058281699902
+            },
+            "per_band_mae": {
+                "B": {
+                    "absolute_reduction": 0.017816739712246635,
+                    "reduction_percent": 13.226029262872311
+                },
+                "G": {
+                    "absolute_reduction": 0.012733558793211572,
+                    "reduction_percent": 12.924111481584724
+                },
+                "R": {
+                    "absolute_reduction": 0.007747588490716606,
+                    "reduction_percent": 10.593956847790826
+                },
+                "NIR": {
+                    "absolute_reduction": 0.014935189906495283,
+                    "reduction_percent": 12.200290500410185
+                }
+            },
+            "per_band_rmse": {
+                "B": {
+                    "absolute_reduction": 0.02614043062332172,
+                    "reduction_percent": 13.938905554305697
+                },
+                "G": {
+                    "absolute_reduction": 0.018756234678766595,
+                    "reduction_percent": 13.603909635704712
+                },
+                "R": {
+                    "absolute_reduction": 0.012910717162464433,
+                    "reduction_percent": 12.532371126311165
+                },
+                "NIR": {
+                    "absolute_reduction": 0.020563334633305397,
+                    "reduction_percent": 12.37893796515237
+                }
+            },
+            "per_band_ssim": {
+                "B": {
+                    "absolute_improvement": 0.01499355602525776
+                },
+                "G": {
+                    "absolute_improvement": 0.01060356462939449
+                },
+                "R": {
+                    "absolute_improvement": 0.002519891524919049
+                },
+                "NIR": {
+                    "absolute_improvement": 0.009039220947228643
+                }
+            }
+        }
+    },
+    "datasets": {
+        "ANJI": {
+            "sample_count": 324,
+            "cnn": {
+                "mae": 0.13561953992847306,
+                "rmse": 0.19530221114720447,
+                "psnr": 32.691728275957736,
+                "ssim": 0.9263218529116751,
+                "per_band_mae": {
+                    "B": 0.16616382787900943,
+                    "G": 0.11983997323032883,
+                    "R": 0.08509767774124573,
+                    "NIR": 0.17137668166815498
+                },
+                "per_band_rmse": {
+                    "B": 0.22980105380217233,
+                    "G": 0.16770618112274893,
+                    "R": 0.12094014146031788,
+                    "NIR": 0.23063678694544015
+                },
+                "per_band_ssim": {
+                    "B": 0.896436368075015,
+                    "G": 0.9375543391371627,
+                    "R": 0.9509935671714806,
+                    "NIR": 0.9203031372630419
+                }
+            },
+            "bicubic": {
+                "mae": 0.16052764424203356,
+                "rmse": 0.2368592454513866,
+                "psnr": 30.96150644570051,
+                "ssim": 0.9043684077172438,
+                "per_band_mae": {
+                    "B": 0.1861890646180621,
+                    "G": 0.1379616528082593,
+                    "R": 0.09380094774849253,
+                    "NIR": 0.2241589124371976
+                },
+                "per_band_rmse": {
+                    "B": 0.2646288428639556,
+                    "G": 0.19786890007463503,
+                    "R": 0.13951272653116856,
+                    "NIR": 0.30006739400603155
+                },
+                "per_band_ssim": {
+                    "B": 0.8834327540267843,
+                    "G": 0.9130664032795176,
+                    "R": 0.93167128157403,
+                    "NIR": 0.8893031919886433
+                }
+            },
+            "improvement": {
+                "mae": {
+                    "absolute_reduction": 0.024908104313560497,
+                    "reduction_percent": 15.51639559103329
+                },
+                "rmse": {
+                    "absolute_reduction": 0.04155703430418212,
+                    "reduction_percent": 17.545033644342737
+                },
+                "psnr": {
+                    "absolute_improvement": 1.730221830257225
+                },
+                "ssim": {
+                    "absolute_improvement": 0.02195344519443132
+                },
+                "per_band_mae": {
+                    "B": {
+                        "absolute_reduction": 0.020025236739052654,
+                        "reduction_percent": 10.755323778080799
+                    },
+                    "G": {
+                        "absolute_reduction": 0.018121679577930483,
+                        "reduction_percent": 13.13530188212242
+                    },
+                    "R": {
+                        "absolute_reduction": 0.0087032700072468,
+                        "reduction_percent": 9.278445704602884
+                    },
+                    "NIR": {
+                        "absolute_reduction": 0.05278223076904262,
+                        "reduction_percent": 23.54679106673065
+                    }
+                },
+                "per_band_rmse": {
+                    "B": {
+                        "absolute_reduction": 0.03482778906178327,
+                        "reduction_percent": 13.160995107282417
+                    },
+                    "G": {
+                        "absolute_reduction": 0.030162718951886103,
+                        "reduction_percent": 15.243789671094799
+                    },
+                    "R": {
+                        "absolute_reduction": 0.018572585070850675,
+                        "reduction_percent": 13.312466563185813
+                    },
+                    "NIR": {
+                        "absolute_reduction": 0.0694306070605914,
+                        "reduction_percent": 23.13833773595401
+                    }
+                },
+                "per_band_ssim": {
+                    "B": {
+                        "absolute_improvement": 0.013003614048230694
+                    },
+                    "G": {
+                        "absolute_improvement": 0.024487935857645082
+                    },
+                    "R": {
+                        "absolute_improvement": 0.01932228559745064
+                    },
+                    "NIR": {
+                        "absolute_improvement": 0.030999945274398644
+                    }
+                }
+            }
+        },
+        "ARM": {
+            "sample_count": 2244,
+            "cnn": {
+                "mae": 0.07700171174046562,
+                "rmse": 0.11592046980690987,
+                "psnr": 36.79767482433947,
+                "ssim": 0.9019686376506647,
+                "per_band_mae": {
+                    "B": 0.09966677051608629,
+                    "G": 0.06990956444851058,
+                    "R": 0.05368781926644943,
+                    "NIR": 0.08474269285698466
+                },
+                "per_band_rmse": {
+                    "B": 0.14740407095853497,
+                    "G": 0.10439009698018192,
+                    "R": 0.078556585019378,
+                    "NIR": 0.11708244461227547
+                },
+                "per_band_ssim": {
+                    "B": 0.8451050615218376,
+                    "G": 0.8816758937240615,
+                    "R": 0.9315483417774357,
+                    "NIR": 0.9495452535793244
+                }
+            },
+            "bicubic": {
+                "mae": 0.08463574048138345,
+                "rmse": 0.12926219120673738,
+                "psnr": 35.78961483122292,
+                "ssim": 0.8999922243323027,
+                "per_band_mae": {
+                    "B": 0.1119933026575495,
+                    "G": 0.07706620503522442,
+                    "R": 0.05765360561589612,
+                    "NIR": 0.0918298486683272
+                },
+                "per_band_rmse": {
+                    "B": 0.16779148459779814,
+                    "G": 0.11664295701207111,
+                    "R": 0.08655250729551396,
+                    "NIR": 0.1271589091960706
+                },
+                "per_band_ssim": {
+                    "B": 0.8343475687677946,
+                    "G": 0.8776668908524389,
+                    "R": 0.9383018989646966,
+                    "NIR": 0.949652538744281
+                }
+            },
+            "improvement": {
+                "mae": {
+                    "absolute_reduction": 0.007634028740917828,
+                    "reduction_percent": 9.019864063925825
+                },
+                "rmse": {
+                    "absolute_reduction": 0.013341721399827505,
+                    "reduction_percent": 10.321441463489682
+                },
+                "psnr": {
+                    "absolute_improvement": 1.0080599931165466
+                },
+                "ssim": {
+                    "absolute_improvement": 0.001976413318361958
+                },
+                "per_band_mae": {
+                    "B": {
+                        "absolute_reduction": 0.012326532141463217,
+                        "reduction_percent": 11.006490431981454
+                    },
+                    "G": {
+                        "absolute_reduction": 0.007156640586713836,
+                        "reduction_percent": 9.28635396467592
+                    },
+                    "R": {
+                        "absolute_reduction": 0.003965786349446693,
+                        "reduction_percent": 6.87864411441642
+                    },
+                    "NIR": {
+                        "absolute_reduction": 0.0070871558113425465,
+                        "reduction_percent": 7.717703899240943
+                    }
+                },
+                "per_band_rmse": {
+                    "B": {
+                        "absolute_reduction": 0.020387413639263163,
+                        "reduction_percent": 12.150445946725178
+                    },
+                    "G": {
+                        "absolute_reduction": 0.01225286003188919,
+                        "reduction_percent": 10.504586256863472
+                    },
+                    "R": {
+                        "absolute_reduction": 0.007995922276135964,
+                        "reduction_percent": 9.238232982478134
+                    },
+                    "NIR": {
+                        "absolute_reduction": 0.010076464583795117,
+                        "reduction_percent": 7.924308762556211
+                    }
+                },
+                "per_band_ssim": {
+                    "B": {
+                        "absolute_improvement": 0.01075749275404303
+                    },
+                    "G": {
+                        "absolute_improvement": 0.004009002871622647
+                    },
+                    "R": {
+                        "absolute_improvement": -0.006753557187260895
+                    },
+                    "NIR": {
+                        "absolute_improvement": -0.00010728516495661644
+                    }
+                }
+            }
+        },
+        "BAMBENW2": {
+            "sample_count": 1293,
+            "cnn": {
+                "mae": 0.10034414252290777,
+                "rmse": 0.1362749423619052,
+                "psnr": 35.714684921586425,
+                "ssim": 0.9696502571054605,
+                "per_band_mae": {
+                    "B": 0.12945626584751055,
+                    "G": 0.10237639904172036,
+                    "R": 0.08223228827291741,
+                    "NIR": 0.08731161720607046
+                },
+                "per_band_rmse": {
+                    "B": 0.17238067859770803,
+                    "G": 0.13644400805707413,
+                    "R": 0.10840328051280072,
+                    "NIR": 0.11401154199429289
+                },
+                "per_band_ssim": {
+                    "B": 0.960786702824391,
+                    "G": 0.9771013040904368,
+                    "R": 0.9764601436538266,
+                    "NIR": 0.9642528778531881
+                }
+            },
+            "bicubic": {
+                "mae": 0.12540503995232313,
+                "rmse": 0.17221676501390745,
+                "psnr": 33.62220603928822,
+                "ssim": 0.9547768002744604,
+                "per_band_mae": {
+                    "B": 0.1605352777858068,
+                    "G": 0.12901973244370366,
+                    "R": 0.10560816132275522,
+                    "NIR": 0.1064569879084111
+                },
+                "per_band_rmse": {
+                    "B": 0.21631161546462835,
+                    "G": 0.17339281080332453,
+                    "R": 0.1415124387874312,
+                    "NIR": 0.14277631127940346
+                },
+                "per_band_ssim": {
+                    "B": 0.9418695729378043,
+                    "G": 0.9639389504021042,
+                    "R": 0.9665490252777699,
+                    "NIR": 0.9467496524801635
+                }
+            },
+            "improvement": {
+                "mae": {
+                    "absolute_reduction": 0.025060897429415363,
+                    "reduction_percent": 19.98396351449917
+                },
+                "rmse": {
+                    "absolute_reduction": 0.03594182265200224,
+                    "reduction_percent": 20.870106722246085
+                },
+                "psnr": {
+                    "absolute_improvement": 2.0924788822982023
+                },
+                "ssim": {
+                    "absolute_improvement": 0.014873456831000054
+                },
+                "per_band_mae": {
+                    "B": {
+                        "absolute_reduction": 0.031079011938296264,
+                        "reduction_percent": 19.359615136906694
+                    },
+                    "G": {
+                        "absolute_reduction": 0.0266433334019833,
+                        "reduction_percent": 20.650588012658318
+                    },
+                    "R": {
+                        "absolute_reduction": 0.023375873049837806,
+                        "reduction_percent": 22.134532745435692
+                    },
+                    "NIR": {
+                        "absolute_reduction": 0.01914537070234064,
+                        "reduction_percent": 17.98413714167088
+                    }
+                },
+                "per_band_rmse": {
+                    "B": {
+                        "absolute_reduction": 0.04393093686692032,
+                        "reduction_percent": 20.30909749000695
+                    },
+                    "G": {
+                        "absolute_reduction": 0.0369488027462504,
+                        "reduction_percent": 21.30930491008683
+                    },
+                    "R": {
+                        "absolute_reduction": 0.03310915827463047,
+                        "reduction_percent": 23.396641707492886
+                    },
+                    "NIR": {
+                        "absolute_reduction": 0.02876476928511057,
+                        "reduction_percent": 20.146737947879803
+                    }
+                },
+                "per_band_ssim": {
+                    "B": {
+                        "absolute_improvement": 0.01891712988658678
+                    },
+                    "G": {
+                        "absolute_improvement": 0.013162353688332629
+                    },
+                    "R": {
+                        "absolute_improvement": 0.009911118376056738
+                    },
+                    "NIR": {
+                        "absolute_improvement": 0.017503225373024622
+                    }
+                }
+            }
+        },
+        "ES-IC3XG": {
+            "sample_count": 1525,
+            "cnn": {
+                "mae": 0.1043946852840361,
+                "rmse": 0.14835095157991296,
+                "psnr": 33.044123436098914,
+                "ssim": 0.9420977140134079,
+                "per_band_mae": {
+                    "B": 0.12112067578024552,
+                    "G": 0.08786757584966597,
+                    "R": 0.06412314064800739,
+                    "NIR": 0.144467348976702
+                },
+                "per_band_rmse": {
+                    "B": 0.15813552701326666,
+                    "G": 0.1157752273072962,
+                    "R": 0.08504388099566836,
+                    "NIR": 0.1961099747409586
+                },
+                "per_band_ssim": {
+                    "B": 0.9221594533448786,
+                    "G": 0.9514953781480828,
+                    "R": 0.9640490485100915,
+                    "NIR": 0.9306869760505793
+                }
+            },
+            "bicubic": {
+                "mae": 0.1136232831463462,
+                "rmse": 0.16260408153111927,
+                "psnr": 32.265387746056135,
+                "ssim": 0.9294737792636684,
+                "per_band_mae": {
+                    "B": 0.1353022382884729,
+                    "G": 0.09586901316877271,
+                    "R": 0.06398177914443563,
+                    "NIR": 0.15934010183469194
+                },
+                "per_band_rmse": {
+                    "B": 0.17581165691868203,
+                    "G": 0.12625269562005997,
+                    "R": 0.0868580540037546,
+                    "NIR": 0.21476844715778945
+                },
+                "per_band_ssim": {
+                    "B": 0.9038365293337427,
+                    "G": 0.9363074554509633,
+                    "R": 0.9577201163870673,
+                    "NIR": 0.9200310158829001
+                }
+            },
+            "improvement": {
+                "mae": {
+                    "absolute_reduction": 0.009228597862310103,
+                    "reduction_percent": 8.122101040174764
+                },
+                "rmse": {
+                    "absolute_reduction": 0.014253129951206311,
+                    "reduction_percent": 8.765542547884039
+                },
+                "psnr": {
+                    "absolute_improvement": 0.7787356900427795
+                },
+                "ssim": {
+                    "absolute_improvement": 0.012623934749739552
+                },
+                "per_band_mae": {
+                    "B": {
+                        "absolute_reduction": 0.014181562508227386,
+                        "reduction_percent": 10.481395346905792
+                    },
+                    "G": {
+                        "absolute_reduction": 0.008001437319106741,
+                        "reduction_percent": 8.346218506516388
+                    },
+                    "R": {
+                        "absolute_reduction": -0.00014136150357176025,
+                        "reduction_percent": -0.22094025121221433
+                    },
+                    "NIR": {
+                        "absolute_reduction": 0.014872752857989946,
+                        "reduction_percent": 9.333967210225424
+                    }
+                },
+                "per_band_rmse": {
+                    "B": {
+                        "absolute_reduction": 0.017676129905415366,
+                        "reduction_percent": 10.054014742373475
+                    },
+                    "G": {
+                        "absolute_reduction": 0.010477468312763777,
+                        "reduction_percent": 8.298807610646405
+                    },
+                    "R": {
+                        "absolute_reduction": 0.0018141730080862423,
+                        "reduction_percent": 2.088664118594945
+                    },
+                    "NIR": {
+                        "absolute_reduction": 0.018658472416830857,
+                        "reduction_percent": 8.687715846416936
+                    }
+                },
+                "per_band_ssim": {
+                    "B": {
+                        "absolute_improvement": 0.018322924011135888
+                    },
+                    "G": {
+                        "absolute_improvement": 0.015187922697119549
+                    },
+                    "R": {
+                        "absolute_improvement": 0.006328932123024211
+                    },
+                    "NIR": {
+                        "absolute_improvement": 0.010655960167679113
+                    }
+                }
+            }
+        }
+    }
+}

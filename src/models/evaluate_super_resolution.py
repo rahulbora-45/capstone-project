@@ -18,13 +18,12 @@ DATASET_ROOT = (
     PROJECT_ROOT
     / "data"
     / "prepared"
-    / "dataset"
 )
-
 MODEL_PATH = (
     PROJECT_ROOT
     / "results"
     / "model_training"
+    / "final"
     / "models"
     / "best_model.pth"
 )
@@ -59,7 +58,9 @@ TEST_HR_DIR = (
     / "hr"
 )
 
-DEVICE = torch.device("cpu")
+DEVICE = torch.device(
+    "cuda" if torch.cuda.is_available() else "cpu"
+)
 
 
 # ============================================================

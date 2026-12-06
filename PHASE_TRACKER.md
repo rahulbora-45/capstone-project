@@ -30,7 +30,7 @@ The objective is to improve spatial resolution while preserving spectral and rad
 | Phase 6 | Dataset Preparation | ✅ Completed |
 | Phase 7 | Model Development | ✅ Completed |
 | Phase 8 | Model Training | ✅ Completed |
-| Phase 9 | Model Evaluation | ⏳ Pending |
+| Phase 9 | Model Evaluation | ✅ Completed |
 | Phase 10 | Final Analysis | ⏳ Pending |
 | Phase 11 | Documentation & Finalization | ⏳ Pending |
 
@@ -525,40 +525,25 @@ The following Phase 7 requirements have been completed:
 
 **Status:** ✅ Completed
 
-Phase 8 focused on final GPU-based training of the 4-band multispectral super-resolution CNN using the Phase 6 model-ready dataset.
-
-## Completed
-
-- Configured the final GPU training pipeline.
-- Trained the finalized model using the Phase 6 training split.
-- Monitored training and validation loss across epochs.
-- Saved the best model checkpoint.
-- Saved the training history.
-- Verified the final training configuration and output artifacts.
-- Completed 10 epochs of GPU training.
+Phase 8 completed the final 10-epoch training run of the 4-band multispectral super-resolution CNN using the Phase 6 model-ready training and validation splits.
 
 ## Final Training Configuration
 
 - Framework: PyTorch
-- Device: NVIDIA GeForce RTX 3050 Laptop GPU
-- Training mode: CUDA GPU
-- Model parameters: 484,740
-- Input channels: 4
-- Output channels: 4
-- Input tensor: `(4, 128, 128)`
-- Output tensor: `(4, 256, 256)`
-- Upscaling factor: 2×
+- Device: NVIDIA GeForce RTX 3050 Laptop GPU (CUDA; AC power)
+- Model: Phase 7 4-band CNN
+- Model parameters: **484,740**
 - Training samples: **25,274**
 - Validation samples: **5,351**
-- Test samples: **5,386**
-- Batch size: 4
-- Epochs: 10
+- Test samples: **5,386** (held out for Phase 9 evaluation)
+- Batch size: **4**
+- Epochs completed: **10**
 - Optimizer: Adam
 - Learning rate: `1e-4`
 - Loss function: L1
-- Random seed: 42
-- CPU threads: 4
-- DataLoader workers: 0
+- Random seed: `42`
+- CPU threads: **4**
+- DataLoader workers: **0**
 
 ## Final Training Results
 
@@ -568,14 +553,17 @@ Phase 8 focused on final GPU-based training of the 4-band multispectral super-re
 | 2 | 0.099261 | 0.097962 |
 | 10 | 0.092344 | 0.093761 |
 
+- Completed epochs: **10 / 10**
 - Best checkpoint epoch: **10**
 - Best validation loss: **0.0937609095**
+- Final training loss: **0.092344**
+- Final validation loss: **0.0937609095**
 
-The training and validation losses decreased during training, and the best checkpoint was saved at Epoch 10.
+Training and validation losses decreased over the run. The best checkpoint and training history were saved and independently checked for existence and epoch count.
 
-## Final Model Artifacts
+## Phase 8 Outputs
 
-Final best model checkpoint:
+Final trained model:
 
 ```text
 results/model_training/final/models/best_model.pth
@@ -587,41 +575,239 @@ Training history:
 results/model_training/final/training_history.json
 ```
 
-The recovery checkpoint `latest_checkpoint.pth` was retained locally and was not uploaded to GitHub.
+The recovery checkpoint `latest_checkpoint.pth` was retained locally and was not included in the Phase 8 GitHub results commit.
 
 ## Phase 8 Completion Criteria
 
-- Final GPU training configuration established: **PASS**
-- CUDA GPU training completed: **PASS**
-- Training completed for 10 epochs: **PASS**
-- Training and validation losses recorded: **PASS**
-- Best model checkpoint saved: **PASS**
-- Training history saved: **PASS**
-- Final model artifacts verified: **PASS**
-- Final model and training history committed and pushed to GitHub `main`: **PASS**
+- Final training configuration established: **PASS**
+- Training performed on Phase 6 training split: **PASS**
+- Validation performed on Phase 6 validation split: **PASS**
+- 10 training epochs completed: **PASS**
+- Best model checkpoint saved and verified: **PASS**
+- Training history saved and verified: **PASS**
+- Best checkpoint epoch and validation loss verified: **PASS**
+- Final model and training history committed and pushed to `main`: **PASS**
 
-**Phase 8 is complete.**
-
-The held-out test set remains reserved for Phase 9 final evaluation. No new test-set evaluation is claimed as part of Phase 8.
+**Phase 8 is complete.** The held-out test set remains reserved for Phase 9 final model evaluation.
 
 ---
 
 # Phase 9 — Model Evaluation
 
-**Status:** ⏳ Pending
+**Status:** ✅ Completed
 
-Planned evaluation:
+Phase 9 evaluated the final Phase 8 CNN checkpoint on the complete held-out test set and compared its performance against bicubic interpolation.
 
-- Evaluate the final Phase 8 trained model on the held-out test set.
-- Calculate:
-  - MAE
-  - RMSE
-  - PSNR
-  - SSIM
-- Evaluate normalized and original radiometric outputs.
-- Perform per-band analysis.
-- Inspect representative predictions.
-- Compare predictions with HR reference imagery.
+## Evaluation Configuration
+
+| Parameter | Value |
+|---|---|
+| Model checkpoint | `results/model_training/final/models/best_model.pth` |
+| Best checkpoint epoch | 10 |
+| Device | NVIDIA GeForce RTX 3050 Laptop GPU |
+| Test samples | 5,386 |
+| Input | 4-band, 128 × 128 |
+| Output | 4-band, 256 × 256 |
+| Scale factor | 2× |
+| Band order | B, G, R, NIR |
+
+## Full Test-Set Evaluation
+
+All 5,386 LR images were successfully matched with their corresponding HR reference images and evaluated.
+
+### Normalized-Space Results
+
+| Metric | Result |
+|---|---:|
+| MAE | 0.093888 |
+| RMSE | 0.134765 |
+| PSNR | 35.227902 dB |
+| SSIM | 0.931044 |
+
+### Original Radiometric-Space Results
+
+| Metric | Result |
+|---|---:|
+| MAE | 52.545235 |
+| RMSE | 78.319965 |
+| PSNR | 36.0026 dB |
+
+### Normalized Per-Band Results
+
+| Band | MAE | RMSE | SSIM |
+|---|---:|---:|---:|
+| B | 0.116893 | 0.161395 | 0.897782 |
+| G | 0.085792 | 0.119118 | 0.927715 |
+| R | 0.065385 | 0.090108 | 0.952702 |
+| NIR | 0.107481 | 0.145552 | 0.945977 |
+
+### Original Radiometric Per-Band MAE
+
+| Band | MAE |
+|---|---:|
+| B | 34.335392 |
+| G | 38.570884 |
+| R | 52.810362 |
+| NIR | 84.464302 |
+
+### Original Radiometric Per-Band RMSE
+
+| Band | RMSE |
+|---|---:|
+| B | 47.407244 |
+| G | 53.553589 |
+| R | 72.779388 |
+| NIR | 114.382139 |
+
+## Bicubic Baseline Comparison
+
+The CNN and bicubic baseline were evaluated on the same 5,386 test samples.
+
+Bicubic configuration:
+
+- Interpolation mode: `bicubic`
+- `align_corners=False`
+- Upscaling factor: 2×
+- Same LR inputs and HR reference images
+- Same normalized-space metrics
+
+### Overall Comparison
+
+| Metric | CNN | Bicubic |
+|---|---:|---:|
+| MAE | 0.093888 | 0.107196 |
+| RMSE | 0.134765 | 0.155487 |
+| PSNR | 35.227902 dB | 33.980997 dB |
+| SSIM | 0.931044 | 0.921755 |
+
+### Overall Improvement
+
+- MAE reduction: **12.41%**
+- RMSE reduction: **13.33%**
+- PSNR improvement: **1.246904 dB**
+- SSIM improvement: **0.009289**
+
+The CNN achieved better overall results than bicubic interpolation across all four reported metrics.
+
+## Dataset-Wise Test Distribution
+
+| Dataset | Test Samples |
+|---|---:|
+| ANJI | 324 |
+| ARM | 2,244 |
+| BAMBENW2 | 1,293 |
+| ES-IC3XG | 1,525 |
+| **Total** | **5,386** |
+
+### Dataset-Wise Comparison
+
+| Dataset | CNN MAE | Bicubic MAE | CNN RMSE | Bicubic RMSE |
+|---|---:|---:|---:|---:|
+| ANJI | 0.135620 | 0.160528 | 0.195302 | 0.236859 |
+| ARM | 0.077002 | 0.084636 | 0.115920 | 0.129262 |
+| BAMBENW2 | 0.100344 | 0.125405 | 0.136275 | 0.172217 |
+| ES-IC3XG | 0.104395 | 0.113623 | 0.148351 | 0.162604 |
+
+The CNN improved all four overall metrics in each of the four datasets.
+
+BAMBENW2 showed the strongest relative reductions in MAE and RMSE. ARM showed the smallest overall SSIM improvement.
+
+## Per-Band Bicubic Comparison
+
+### MAE Reduction
+
+| Band | CNN MAE | Bicubic MAE | Reduction |
+|---|---:|---:|---:|
+| B | 0.116893 | 0.134710 | 13.226% |
+| G | 0.085792 | 0.098526 | 12.924% |
+| R | 0.065385 | 0.073132 | 10.594% |
+| NIR | 0.107481 | 0.122417 | 12.200% |
+
+### RMSE Reduction
+
+| Band | CNN RMSE | Bicubic RMSE | Reduction |
+|---|---:|---:|---:|
+| B | 0.161395 | 0.187536 | 13.939% |
+| G | 0.119118 | 0.137874 | 13.604% |
+| R | 0.090108 | 0.103019 | 12.532% |
+| NIR | 0.145552 | 0.166115 | 12.379% |
+
+### SSIM Improvement
+
+| Band | CNN SSIM | Bicubic SSIM | Difference |
+|---|---:|---:|---:|
+| B | 0.897782 | 0.882788 | +0.014994 |
+| G | 0.927715 | 0.917111 | +0.010604 |
+| R | 0.952702 | 0.950182 | +0.002520 |
+| NIR | 0.945977 | 0.936938 | +0.009039 |
+
+All four bands improved in the overall per-band comparison. Isolated band-specific exceptions occurred in individual dataset-band combinations.
+
+## Visualizations
+
+Representative predictions were generated for all four datasets. Each comparison includes:
+
+- Bicubic-upsampled LR input
+- CNN super-resolution prediction
+- HR reference target
+- RGB composite
+- NIR grayscale view
+
+Generated visualizations:
+
+```text
+results/model_evaluation/visualizations/
+├── ANJI_comparison.png
+├── ARM_comparison.png
+├── BAMBENW2_comparison.png
+└── ES-IC3XG_comparison.png
+```
+
+## Evaluation Scripts
+
+```text
+src/models/evaluate_super_resolution.py
+src/models/compare_bicubic_vs_cnn.py
+src/models/compare_full_test_bicubic_vs_cnn.py
+src/models/visualize_super_resolution.py
+```
+
+## Evaluation Results
+
+```text
+results/model_evaluation/test_evaluation.json
+results/model_evaluation/bicubic_vs_cnn.json
+results/model_evaluation/full_test_bicubic_vs_cnn.json
+```
+
+Detailed methodology, numerical results, dataset-wise comparisons, per-band analysis, and interpretation are documented in:
+
+`PHASE_9_FINAL_EVALUATION.md`
+
+## Evaluation Methodology
+
+- MAE and RMSE measure reconstruction error; lower values are better.
+- PSNR is reported in decibels; higher values are better.
+- SSIM measures structural similarity; higher values generally indicate better structural agreement.
+- Overall metrics are arithmetic means of per-image metrics, not pixel-weighted global metrics.
+- SSIM was calculated independently per band, averaged across bands, and then across images.
+- PSNR uses each HR image's minimum-to-maximum range as its data range.
+- Radiometric-space and normalized-space metrics use different scales and should not be directly compared.
+
+## Phase 9 Completion Criteria
+
+- Final Phase 8 checkpoint evaluated: **PASS**
+- All 5,386 test samples evaluated: **PASS**
+- Normalized-space metrics calculated: **PASS**
+- Original radiometric-space metrics calculated: **PASS**
+- Per-band evaluation completed: **PASS**
+- Bicubic baseline comparison completed on all test samples: **PASS**
+- Dataset-wise comparison completed: **PASS**
+- Representative visualizations generated: **PASS**
+- Numerical results saved and verified: **PASS**
+- Detailed evaluation report prepared: **PASS**
+
+**Phase 9 is complete.**
 
 ---
 
@@ -637,6 +823,8 @@ Planned analysis:
 - Examine errors and failure cases.
 - Assess suitability for downstream applications.
 - Analyze potential impact on NDVI and land-cover classification.
+- Interpret dataset-wise and band-wise performance differences.
+- Identify limitations of the current model and evaluation methodology.
 
 ---
 
@@ -654,6 +842,7 @@ Planned work:
 - Add final visualizations and analysis.
 - Clean repository structure.
 - Verify reproducibility.
+- Review project files and Git history.
 - Final Git commit and GitHub push.
 
 ---
