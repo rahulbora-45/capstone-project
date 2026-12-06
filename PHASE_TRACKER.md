@@ -29,7 +29,7 @@ The objective is to improve spatial resolution while preserving spectral and rad
 | Phase 5 | Data Preprocessing | ✅ Completed |
 | Phase 6 | Dataset Preparation | ✅ Completed |
 | Phase 7 | Model Development | ✅ Completed |
-| Phase 8 | Model Training | ⏳ Pending |
+| Phase 8 | Model Training | ✅ Completed |
 | Phase 9 | Model Evaluation | ⏳ Pending |
 | Phase 10 | Final Analysis | ⏳ Pending |
 | Phase 11 | Documentation & Finalization | ⏳ Pending |
@@ -332,6 +332,7 @@ Model-ready dataset validation:
 - Failed pairs: 0
 
 ---
+
 # Phase 7 — Model Development
 
 **Status:** ✅ Completed
@@ -522,18 +523,86 @@ The following Phase 7 requirements have been completed:
 
 # Phase 8 — Model Training
 
-**Status:** ⏳ Pending
+**Status:** ✅ Completed
 
-Planned work:
+Phase 8 focused on final GPU-based training of the 4-band multispectral super-resolution CNN using the Phase 6 model-ready dataset.
 
-- Define the final training configuration based on Phase 7 development results.
-- Train the finalized model using the Phase 6 training split.
-- Monitor training and validation loss.
-- Save the final/best model checkpoint.
-- Record training history.
-- Verify reproducibility and training configuration.
+## Completed
 
-Phase 8 begins after the completion of Phase 7 model development.
+- Configured the final GPU training pipeline.
+- Trained the finalized model using the Phase 6 training split.
+- Monitored training and validation loss across epochs.
+- Saved the best model checkpoint.
+- Saved the training history.
+- Verified the final training configuration and output artifacts.
+- Completed 10 epochs of GPU training.
+
+## Final Training Configuration
+
+- Framework: PyTorch
+- Device: NVIDIA GeForce RTX 3050 Laptop GPU
+- Training mode: CUDA GPU
+- Model parameters: 484,740
+- Input channels: 4
+- Output channels: 4
+- Input tensor: `(4, 128, 128)`
+- Output tensor: `(4, 256, 256)`
+- Upscaling factor: 2×
+- Training samples: **25,274**
+- Validation samples: **5,351**
+- Test samples: **5,386**
+- Batch size: 4
+- Epochs: 10
+- Optimizer: Adam
+- Learning rate: `1e-4`
+- Loss function: L1
+- Random seed: 42
+- CPU threads: 4
+- DataLoader workers: 0
+
+## Final Training Results
+
+| Epoch | Training Loss | Validation Loss |
+|---|---:|---:|
+| 1 | 0.111456 | 0.100318 |
+| 2 | 0.099261 | 0.097962 |
+| 10 | 0.092344 | 0.093761 |
+
+- Best checkpoint epoch: **10**
+- Best validation loss: **0.0937609095**
+
+The training and validation losses decreased during training, and the best checkpoint was saved at Epoch 10.
+
+## Final Model Artifacts
+
+Final best model checkpoint:
+
+```text
+results/model_training/final/models/best_model.pth
+```
+
+Training history:
+
+```text
+results/model_training/final/training_history.json
+```
+
+The recovery checkpoint `latest_checkpoint.pth` was retained locally and was not uploaded to GitHub.
+
+## Phase 8 Completion Criteria
+
+- Final GPU training configuration established: **PASS**
+- CUDA GPU training completed: **PASS**
+- Training completed for 10 epochs: **PASS**
+- Training and validation losses recorded: **PASS**
+- Best model checkpoint saved: **PASS**
+- Training history saved: **PASS**
+- Final model artifacts verified: **PASS**
+- Final model and training history committed and pushed to GitHub `main`: **PASS**
+
+**Phase 8 is complete.**
+
+The held-out test set remains reserved for Phase 9 final evaluation. No new test-set evaluation is claimed as part of Phase 8.
 
 ---
 
@@ -588,4 +657,3 @@ Planned work:
 - Final Git commit and GitHub push.
 
 ---
-
